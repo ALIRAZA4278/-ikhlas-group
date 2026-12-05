@@ -1,0 +1,49 @@
+# IKHLAS — local setup & Supabase checklist
+
+## Run locally
+```
+npm install
+npm run dev -- --port 3000
+```
+`.env.local` already holds the Supabase URL and publishable key for project **ikhlas-admissions** (`fxtxdmirlbzfandieyzp`, Mumbai).
+
+## Database
+Migrations live in `supabase/migrations/` and are already applied to the project:
+1. `core_schema` — enums + 12 tables
+2. `functions_triggers` — applicant numbers (IGC-26-0001), sign-up trigger, round-robin officer assignment, stage/audit logging, column guard
+3. `rls_storage` — row-level security + private `photos` / `documents` / `receipts` buckets
+4. `function_grants` — locks function execute rights down
+5. `form_progress` — per-step completion, required-document rules, submit and fee-receipt stage changes
+6. `my_progress` — read-only progress for the logged-in applicant
+7. `storage_lock` — after submission, documents/photo are read-only; receipts can be uploaded but not deleted or replaced once attached to a payment
+8. `admin_crm` — staff RPCs (log activity, assign leads, review documents/payments, move stage), staff account linking, dashboard function, applicant re-upload of flagged documents
+9. `dashboard_sources` — lead sources grouped case-insensitively
+
+## Admin portal / CRM (`/admin`)
+- Staff sign in at `/admin/login` (password or email link). An applicant account cannot sign in there.
+- A staff member is a row in `staff_users`. Add new staff from **Admin → Staff** (super admin). They sign in with the email link the first time and set a password under **My account**. Email links need the custom SMTP below.
+- Roles: super admin (everything), manager (all leads, assign, verify, confirm admission), officer (only their assigned leads), accounts (payment queue), viewer (read-only dashboard).
+- Stage moves by staff: verify payment → Fee verified → Test / interview → Admission confirmed (lead status becomes Converted).
+
+## Before launch
+- [ ] Delete the demo leads: `delete from applicants where email like '%@demo.ikhlas.test';` (their auth users too, if any)
+- [ ] Deactivate or delete the `@ikhlas.test` staff accounts and create real staff.
+
+## Sign-up flow (live)
+Apply Now → server action checks duplicates → `signInWithOtp` creates the auth user with applicant metadata → DB trigger creates the applicant, application row and activity log, and assigns an officer → email link → `/auth/callback` → `/portal/welcome` (set password, stage → `portal_activated`) → `/portal`.
+
+## Do these in the Supabase dashboard before real students sign up
+- [ ] **Custom SMTP (Resend)** — Authentication → Emails → SMTP. The built-in mailer only sends to your own Supabase team emails and ~2 emails/hour.
+- [ ] **URL configuration** — Authentication → URL Configuration: Site URL = production domain; add `http://localhost:3000/**` and `https://<domain>/**` to Redirect URLs.
+- [ ] **Email templates (required — makes links work in any browser)** — Authentication → Emails → Templates. Replace the link `{{ .ConfirmationURL }}` with:
+  - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/portal/welcome`
+  - Magic Link: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/portal`
+  - Reset Password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/portal/welcome?reset=1`
+  - Make sure Site URL (URL Configuration) is `http://localhost:3000` while testing.
+- [ ] **Service role key** — copy from Project Settings → API Keys into `SUPABASE_SERVICE_ROLE_KEY` (needed for the admin dashboard and the first super-admin).
+- [ ] Move the project into an IKHLAS-owned organization before handover (currently in "Pet Stories").
+
+## Known limits
+- Until the email templates above are changed, links go through `/auth/callback` (PKCE) and only work in the browser the student signed up in. `/auth/confirm` is already built for the template change.
+- Test logins are in `TEST_ACCOUNTS.local.md` (git-ignored).
+- The rate limiter in `apply/actions.ts` is in-memory per server instance.
