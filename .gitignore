@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local test credentials
 TEST_ACCOUNTS.local.md
+
+# Local Netlify folder
+.netlify
