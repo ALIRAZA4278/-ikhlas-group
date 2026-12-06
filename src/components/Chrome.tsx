@@ -62,13 +62,19 @@ export function AffiliationStrip({ dark = false }: { dark?: boolean }) {
               dark ? "border-white/10 bg-white/5" : "border-line bg-white"
             }`}
           >
-            <span
-              className={`flex h-10 w-14 items-center justify-center rounded-xl font-display text-sm font-extrabold ${
-                dark ? "bg-white/10 text-white" : "bg-teal-50 text-teal-700"
-              }`}
-            >
-              {a.short}
-            </span>
+            {a.logo ? (
+              <span className="flex h-10 w-14 items-center justify-center rounded-xl bg-white p-1">
+                <Image src={a.logo} alt={a.short} width={40} height={40} className="h-8 w-auto object-contain" />
+              </span>
+            ) : (
+              <span
+                className={`flex h-10 w-14 items-center justify-center rounded-xl font-display text-sm font-extrabold ${
+                  dark ? "bg-white/10 text-white" : "bg-teal-50 text-teal-700"
+                }`}
+              >
+                {a.short}
+              </span>
+            )}
             <span className="leading-tight">
               <span className={`block text-[11px] font-semibold uppercase tracking-wider ${dark ? "text-accent" : "text-teal-700"}`}>
                 {a.kind}

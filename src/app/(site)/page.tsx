@@ -5,7 +5,7 @@ import { AffiliationStrip } from "@/components/Chrome";
 import { CtaBand, FaqSection, JsonLd, Steps } from "@/components/Blocks";
 import { Reveal } from "@/components/Reveal";
 import { ButtonLink, Container, Eyebrow, SectionHeading } from "@/components/ui";
-import { IMG, events, faqs, labs, programs, site } from "@/lib/site";
+import { LOCAL, events, faqs, labs, programs, site } from "@/lib/site";
 
 const reasons = [
   {
@@ -85,7 +85,7 @@ export default function Home() {
 
           <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] ring-1 ring-white/10">
-              <Image src={IMG("/campus.png")} alt="IKHLAS campus in Gulshan-e-Iqbal, Karachi" fill priority sizes="(min-width:1024px) 45vw, 90vw" className="object-cover" />
+              <Image src={LOCAL("/campus/building-portrait.jpg")} alt="IKHLAS campus in Gulshan-e-Iqbal, Karachi" fill priority sizes="(min-width:1024px) 45vw, 90vw" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent" />
             </div>
             <div className="absolute -left-4 bottom-10 hidden w-56 rounded-2xl bg-white p-4 text-navy-900 shadow-2xl sm:block lg:-left-10">
@@ -169,7 +169,7 @@ export default function Home() {
               title="Built for students who want to be good at the job, not just pass the exam."
             />
             <div className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[2rem]">
-              <Image src={IMG("/kinesiologylab1.jpg")} alt="Students in the kinesiology lab" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
+              <Image src={LOCAL("/campus/physio-lab.jpg")} alt="Physiotherapy and kinesiology lab" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
             </div>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -238,7 +238,7 @@ export default function Home() {
       <section className="py-24">
         <Container className="grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-[2rem] bg-teal-50">
-            <Image src={IMG("/Dr-Ghulam-Mustafa.png")} alt="Dr Ghulam Mustafa, Chairman" fill sizes="384px" className="object-cover object-top" />
+            <Image src={LOCAL("/faculty/ghulam-mustafa-butt.jpg")} alt="Dr Ghulam Mustafa Butt, Chairman" fill sizes="384px" className="object-cover object-top" />
           </div>
           <figure>
             <Eyebrow>From the Chairman</Eyebrow>

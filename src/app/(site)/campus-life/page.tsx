@@ -3,7 +3,7 @@ import Image from "next/image";
 import { CtaBand, PageHero } from "@/components/Blocks";
 import { Reveal } from "@/components/Reveal";
 import { Container, SectionHeading } from "@/components/ui";
-import { IMG, events, labs } from "@/lib/site";
+import { LOCAL, campusGallery, eventGallery, events, labs } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Campus Life & Events",
@@ -18,7 +18,7 @@ export default function CampusLifePage() {
         eyebrow="Campus life"
         title="A campus built for hands-on learning"
         intro="Labs for every core science, a central library, a gym and a community that celebrates together."
-        image={IMG("/kipr.png")}
+        image={LOCAL("/campus/building-2.jpg")}
       />
 
       <section className="py-24">
@@ -34,6 +34,15 @@ export default function CampusLifePage() {
             ))}
           </div>
           {/* TODO(client): campus tour video URL */}
+
+          <h3 className="mt-20 font-display text-2xl font-bold text-navy-900">Around the campus</h3>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+            {campusGallery.map((g, i) => (
+              <Reveal key={g.img} delay={(i % 5) * 50} className="group relative aspect-[4/3] overflow-hidden rounded-2xl">
+                <Image src={g.img} alt={g.alt} fill sizes="(min-width:1024px) 20vw, 50vw" className="object-cover transition duration-700 group-hover:scale-105" />
+              </Reveal>
+            ))}
+          </div>
         </Container>
       </section>
 
@@ -52,6 +61,19 @@ export default function CampusLifePage() {
                     <h3 className="mt-3 text-lg font-bold leading-snug text-navy-900">{e.title}</h3>
                   </div>
                 </article>
+              </Reveal>
+            ))}
+          </div>
+
+          <h3 className="mt-20 font-display text-2xl font-bold text-navy-900">Moments from campus life</h3>
+          <div className="mt-6 grid auto-rows-[160px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:grid-cols-4">
+            {eventGallery.map((g, i) => (
+              <Reveal
+                key={g.img}
+                delay={(i % 4) * 60}
+                className={`group relative overflow-hidden rounded-2xl ${g.tall ? "row-span-2" : ""}`}
+              >
+                <Image src={g.img} alt={g.alt} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition duration-700 group-hover:scale-105" />
               </Reveal>
             ))}
           </div>

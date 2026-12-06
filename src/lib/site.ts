@@ -2,6 +2,8 @@
 // Fees, deadlines and test dates move to the `settings` table once Supabase is wired in.
 
 export const IMG = (path: string) => `https://ikhlasedu.com${path}`;
+// Real campus, event and faculty photos supplied by IKHLAS (Dec 2026), stored in public/images.
+export const LOCAL = (path: string) => `/images${path}`;
 
 export const site = {
   name: "IKHLAS Group of Colleges",
@@ -48,12 +50,12 @@ export const nav = [
   { label: "Contact", href: "/contact" },
 ];
 
-export const affiliations = [
-  { short: "JSMU", name: "Jinnah Sindh Medical University", kind: "Affiliated" },
-  { short: "LUMHS", name: "Liaquat University of Medical & Health Sciences", kind: "Affiliated" },
+export const affiliations: { short: string; name: string; kind: "Affiliated" | "Recognized"; logo?: string }[] = [
+  { short: "JSMU", name: "Jinnah Sindh Medical University", kind: "Affiliated", logo: LOCAL("/logos/jsmu.jpg") },
+  { short: "LUMHS", name: "Liaquat University of Medical & Health Sciences", kind: "Affiliated", logo: LOCAL("/logos/lumhs.jpg") },
   { short: "PPTA", name: "Pakistan Physical Therapy Association", kind: "Affiliated" },
-  { short: "HEC", name: "Higher Education Commission", kind: "Recognized" },
-  { short: "PNC", name: "Pakistan Nursing Council", kind: "Recognized" },
+  { short: "HEC", name: "Higher Education Commission", kind: "Recognized", logo: LOCAL("/logos/hec.jpg") },
+  { short: "PNC", name: "Pakistan Nursing Council", kind: "Recognized", logo: LOCAL("/logos/pnc.jpg") },
   { short: "PCP", name: "Pharmacy Council of Pakistan", kind: "Recognized" },
   { short: "STS", name: "Sindh Testing Service", kind: "Recognized" },
 ];
@@ -150,7 +152,7 @@ export const programs: Program[] = [
       { title: "Semester 9", credits: 18, courses: [{ name: "Cardiopulmonary Physical Therapy", ch: 3 }, { name: "Prosthetics & Orthotics", ch: 2 }, { name: "Clinical Decision Making & Differential Diagnosis", ch: 3 }, { name: "Manual Therapy", ch: 3 }, { name: "Professional Practice (Laws, Ethics & Administration)", ch: 2 }, { name: "Integumentary Physical Therapy", ch: 2 }, { name: "Supervised Clinical Practice V", ch: 3 }] },
       { title: "Semester 10", courses: [{ name: "Obstetrics & Gynaecological Physical Therapy" }, { name: "Paediatric Physical Therapy" }, { name: "Gerontology & Geriatric Physical Therapy" }, { name: "Sports Physical Therapy" }, { name: "Supervised Clinical Practice VI" }, { name: "Research Project" }] },
     ],
-    hero: IMG("/kiprs.jpg"),
+    hero: LOCAL("/campus/physio-lab-2.jpg"),
     accent: "from-teal-700 to-navy-900",
   },
   {
@@ -214,7 +216,7 @@ export const programs: Program[] = [
       { title: "Semester 7", credits: 17, courses: [{ name: "Critical Care Nursing", ch: 7 }, { name: "Introduction to Nursing Theories", ch: 2 }, { name: "Leadership & Management in Nursing", ch: 3 }, { name: "Nursing Research", ch: 3 }, { name: "English VII", ch: 2 }] },
       { title: "Semester 8", credits: 12, courses: [{ name: "Community Health Nursing III", ch: 5 }, { name: "Nursing Seminar / Role Transition", ch: 2 }, { name: "Clinical Practicum", ch: 5 }] },
     ],
-    hero: IMG("/BannerImageNursing1.png"),
+    hero: LOCAL("/campus/skills-lab.jpg"),
     accent: "from-navy-800 to-teal-700",
   },
 ];
@@ -240,14 +242,40 @@ export const coreValues = [
 ];
 
 export const labs = [
-  { name: "Anatomy Lab", img: IMG("/AnatomyLab.jpg") },
-  { name: "Physiology Lab", img: IMG("/physiologylab1.jpg") },
-  { name: "Kinesiology Lab", img: IMG("/kinesiologylab1.jpg") },
-  { name: "Medical Physics Lab", img: IMG("/medicalphysicslab1.jpg") },
-  { name: "Science Lab", img: IMG("/sciencelab1.jpg") },
-  { name: "Computer Lab", img: IMG("/computerlab1.jpg") },
-  { name: "Central Library", img: IMG("/centrallibrary3.jpg") },
-  { name: "Classrooms", img: IMG("/classes.jpg") },
+  { name: "Anatomy Lab", img: LOCAL("/campus/anatomy-lab.jpg") },
+  { name: "Physiology Lab", img: LOCAL("/campus/physiology-lab.jpg") },
+  { name: "Kinesiology Lab", img: LOCAL("/campus/physio-lab.jpg") },
+  { name: "Medical Physics Lab", img: LOCAL("/campus/medical-physics-lab.jpg") },
+  { name: "Science Lab", img: LOCAL("/campus/science-lab.jpg") },
+  { name: "Computer Lab", img: LOCAL("/campus/computer-lab.jpg") },
+  { name: "Central Library", img: LOCAL("/campus/library.jpg") },
+  { name: "Classrooms", img: LOCAL("/campus/classroom.jpg") },
+];
+
+// Campus gallery (Campus Life page)
+export const campusGallery = [
+  { img: LOCAL("/campus/building.jpg"), alt: "IKHLAS campus entrance, Gulshan-e-Iqbal" },
+  { img: LOCAL("/campus/admission-office.jpg"), alt: "Admission office" },
+  { img: LOCAL("/campus/anatomy-lab-2.jpg"), alt: "Anatomy lab models" },
+  { img: LOCAL("/campus/physio-lab-2.jpg"), alt: "Physiotherapy treatment area" },
+  { img: LOCAL("/campus/library-2.jpg"), alt: "Central library" },
+  { img: LOCAL("/campus/lecture-hall.jpg"), alt: "Lecture hall" },
+  { img: LOCAL("/campus/skills-lab.jpg"), alt: "Clinical skills area" },
+  { img: LOCAL("/campus/conference-room.jpg"), alt: "Conference room" },
+  { img: LOCAL("/campus/kiprs-sign.jpg"), alt: "Karachi Institute of Physiotherapy & Rehabilitation Sciences" },
+  { img: LOCAL("/campus/corridor.jpg"), alt: "Campus corridor" },
+];
+
+// Event gallery (Campus Life page)
+export const eventGallery = [
+  { img: LOCAL("/events/graduation-2.jpg"), alt: "Graduate receiving a degree" },
+  { img: LOCAL("/events/graduation-3.jpg"), alt: "Graduates in gowns", tall: true },
+  { img: LOCAL("/events/sports-day-2.jpg"), alt: "Students at Sports Day" },
+  { img: LOCAL("/events/earth-day-2.jpg"), alt: "Earth Day walk" },
+  { img: LOCAL("/events/awards-2.jpg"), alt: "Award presentation" },
+  { img: LOCAL("/events/seminar-2.jpg"), alt: "Guests honoured at a seminar" },
+  { img: LOCAL("/events/student-dinner.jpg"), alt: "Students at a formal dinner" },
+  { img: LOCAL("/events/kiprs-lunch.jpg"), alt: "KIPRS faculty and students at lunch" },
 ];
 
 export const facilities = [
@@ -264,6 +292,11 @@ export const facilities = [
 ];
 
 export const events = [
+  { title: "Graduation Ceremony", tag: "Academics", img: LOCAL("/events/graduation.jpg") },
+  { title: "Sports Day", tag: "Campus", img: LOCAL("/events/sports-day.jpg") },
+  { title: "Earth Day Walk", tag: "Community", img: LOCAL("/events/earth-day.jpg") },
+  { title: "Student Awards Ceremony", tag: "Campus", img: LOCAL("/events/awards.jpg") },
+  { title: "Seminar & Guest Speakers", tag: "Academics", img: LOCAL("/events/seminar.jpg") },
   { title: "Independence Day Celebration", tag: "Campus", img: IMG("/independence1.jfif") },
   { title: "Visit to Edhi Shelter Home", tag: "Community", img: IMG("/Edhi_Shelter_Home_1.jpg") },
   { title: "Nurses Day Celebrations", tag: "Nursing", img: IMG("/Nurses_Day_Celebrations_1.jpg") },
@@ -288,10 +321,15 @@ export const faculty: Person[] = [
   { name: "Dr Atif Mehmood", role: "Executive Director / Associate Professor", qualification: "MBBS, M.Phil (Physiology), MBA (MHM), CHPE, PhD, PGD Applied Psychology, PGD Biomedical Ethics", dept: "KIPRS", type: "Permanent", img: IMG("/Dr-Atif-Mehmood.png") },
   { name: "Dr Kaneez Fatima", role: "Principal / Assistant Professor", qualification: "DPT (LUMHS), MScPT", dept: "KIPRS", type: "Permanent", img: IMG("/dr-kaneez.jpg") },
   { name: "Dr Naveed Ahsan", role: "Professor", qualification: "MBBS, M.Phil (Biochemistry), CHPE", dept: "KIPRS", type: "Permanent", img: IMG("/Dr-Naveed-Ahsan.jpeg") },
-  { name: "Dr Shiza", role: "Lecturer", qualification: "MBBS (JSMU)", dept: "KIPRS", type: "Permanent", img: IMG("/dr-shiza.jpg") },
-  { name: "Dr Zoha Khan", role: "Lecturer", qualification: "DPT (UCPT), M.Phil-PT", dept: "KIPRS", type: "Permanent", img: IMG("/dr-zoha.jpg") },
+  { name: "Sahil Khan", role: "Senior Lecturer", type: "Permanent", img: LOCAL("/faculty/sahil-khan.jpg") },
+  { name: "Dr Shiza Fatima", role: "Lecturer", qualification: "MBBS (JSMU)", dept: "KIPRS", type: "Permanent", img: LOCAL("/faculty/shiza-fatima.jpg") },
+  { name: "Dr Zoha Khan", role: "Lecturer", qualification: "DPT (UCPT), M.Phil-PT", dept: "KIPRS", type: "Permanent", img: LOCAL("/faculty/zoha.jpg") },
+  { name: "Dr Syed Shayan Haider", role: "Lecturer", type: "Permanent", img: LOCAL("/faculty/syed-shayan-haider.jpg") },
+  { name: "Dr Nadia Zahid", role: "Lecturer", type: "Permanent", img: LOCAL("/faculty/nadia-zahid.jpg") },
+  { name: "Dr Maheen Saleem", role: "Faculty", type: "Permanent", img: LOCAL("/faculty/maheen-saleem.jpg") },
+  { name: "Israr Ahmed", role: "Clinical Instructor", type: "Permanent", img: LOCAL("/faculty/israr-ahmed.jpg") },
   { name: "Dr Rida Noor", role: "Demonstrator", qualification: "DPT (DUHS)", dept: "KIPRS", type: "Permanent", img: IMG("/Mrs-Rida-Noor.jpeg") },
-  { name: "Dr Kinza Afzal", role: "Demonstrator", qualification: "DPT (Dewan)", dept: "KIPRS", type: "Permanent", img: IMG("/Dr-Kinza-Afzal.webp") },
+  { name: "Dr Kinza Afzal", role: "Demonstrator", qualification: "DPT (Dewan)", dept: "KIPRS", type: "Permanent", img: LOCAL("/faculty/kinza-afzal.jpg") },
   { name: "Dr Bisma Faheem", role: "Demonstrator", qualification: "DPT (DUHS)", dept: "KIPRS", type: "Permanent", img: IMG("/dr-bisma.jpg") },
   { name: "Dr Sobia", role: "Visiting Lecturer", qualification: "BDS, CHPE, MSPH", dept: "KIPRS", type: "Visiting", img: IMG("/Dr-Sobia-Nasir.webp") },
   { name: "Hafiz Kafeel Azam", role: "Visiting Lecturer", qualification: "BS Islamic History, MS Islamic Studies", dept: "KIPRS", type: "Visiting", img: IMG("/Hafiz-Kafeel-Azam.webp") },
@@ -302,8 +340,8 @@ export const faculty: Person[] = [
 ];
 
 export const board: Person[] = [
-  { name: "Dr Ghulam Mustafa", role: "Chairman", img: IMG("/Dr-Ghulam-Mustafa.png") },
-  { name: "Mrs Madiha Aamir", role: "CEO & Director Campus", img: IMG("/Mrs-Madiha-Aamir.png") },
+  { name: "Dr Ghulam Mustafa Butt", role: "Chairman", img: LOCAL("/faculty/ghulam-mustafa-butt.jpg") },
+  { name: "Mrs Madiha Aamir", role: "CEO & Director Campus", img: LOCAL("/faculty/madiha-amir.jpg") },
   { name: "Altaf Hussain Butt", role: "Director Coordination", img: IMG("/Altaf-Hussain-Butt-Director-Coordiation.png") },
   { name: "Mr Rizwan Ur Rasheed", role: "Director", img: IMG("/Mr-Rizwan-ur-Rasheed.png") },
   { name: "Mr Aamir Shakoor", role: "Director", img: IMG("/Mr-Amir-Shakoor.png") },
@@ -313,7 +351,8 @@ export const board: Person[] = [
 ];
 
 export const management: Person[] = [
-  { name: "Mrs Madiha Aamir", role: "Director", img: IMG("/Mrs-Madiha-Aamir.png") },
+  { name: "Mrs Madiha Aamir", role: "CEO", img: LOCAL("/faculty/madiha-amir.jpg") },
+  { name: "Iftakhar Ahmed", role: "Deputy CEO; Director & Principal, Ikhlas Institute of Nursing", img: LOCAL("/faculty/iftakhar-ahmed.jpg") },
   { name: "Dr Faiz-ur-Rehman Burki", role: "Director & Principal Secretary to the Chairman", img: IMG("/Dr-Faizan-ur-Rehman-Burki1.png") },
   { name: "Mr Bilal Ahmed", role: "Director, Ikhlas Education (Pvt) Ltd", img: IMG("/Mr-Bilal-Ahmed.png") },
   { name: "Muhammad Imran", role: "Senior Finance Manager", img: IMG("/Muhammad-Imran.png") },

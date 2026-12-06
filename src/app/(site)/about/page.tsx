@@ -5,7 +5,7 @@ import { AffiliationStrip } from "@/components/Chrome";
 import { CtaBand, PageHero } from "@/components/Blocks";
 import { Reveal } from "@/components/Reveal";
 import { Container, Eyebrow, SectionHeading } from "@/components/ui";
-import { IMG, affiliations, coreValues, facilities, site } from "@/lib/site";
+import { LOCAL, affiliations, coreValues, facilities, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -21,7 +21,7 @@ export default function AboutPage() {
         eyebrow="About IKHLAS"
         title="Educating healthcare professionals with skill and heart."
         intro="IKHLAS Group of Colleges brings together the Karachi Institute of Physiotherapy & Rehabilitation Sciences (KIPRS) and the Ikhlas Institute of Nursing on one campus in Gulshan-e-Iqbal, Karachi."
-        image={IMG("/about.jpeg")}
+        image={LOCAL("/campus/admission-office.jpg")}
       />
 
       <section className="py-24">
@@ -45,13 +45,13 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="relative col-span-2 aspect-[16/9] overflow-hidden rounded-[2rem]">
-              <Image src={IMG("/campus.png")} alt="IKHLAS campus" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
+              <Image src={LOCAL("/campus/building.jpg")} alt="IKHLAS campus" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
             </div>
             <div className="relative aspect-square overflow-hidden rounded-3xl">
-              <Image src={IMG("/AnatomyLab.jpg")} alt="Anatomy lab" fill sizes="25vw" className="object-cover" />
+              <Image src={LOCAL("/campus/anatomy-lab-2.jpg")} alt="Anatomy lab" fill sizes="25vw" className="object-cover" />
             </div>
             <div className="relative aspect-square overflow-hidden rounded-3xl">
-              <Image src={IMG("/centrallibrary3.jpg")} alt="Central library" fill sizes="25vw" className="object-cover" />
+              <Image src={LOCAL("/campus/library-2.jpg")} alt="Central library" fill sizes="25vw" className="object-cover" />
             </div>
           </div>
         </Container>
@@ -96,7 +96,7 @@ export default function AboutPage() {
       <section id="chairman" className="scroll-mt-24 bg-navy-900 py-24 text-white">
         <Container className="grid items-center gap-12 lg:grid-cols-[0.7fr_1.3fr]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] bg-white/5">
-            <Image src={IMG("/Dr-Ghulam-Mustafa.png")} alt="Dr Ghulam Mustafa" fill sizes="384px" className="object-cover object-top" />
+            <Image src={LOCAL("/faculty/ghulam-mustafa-butt.jpg")} alt="Dr Ghulam Mustafa Butt" fill sizes="384px" className="object-cover object-top" />
           </div>
           <div>
             <Eyebrow light>Chairman&apos;s message</Eyebrow>
@@ -131,7 +131,10 @@ export default function AboutPage() {
                 <span className={`text-[11px] font-bold uppercase tracking-wider ${a.kind === "Affiliated" ? "text-teal-700" : "text-accent-600"}`}>
                   {a.kind}
                 </span>
-                <p className="mt-2 font-display text-2xl font-extrabold text-navy-900">{a.short}</p>
+                <div className="mt-2 flex items-center gap-3">
+                  {a.logo && <Image src={a.logo} alt="" width={48} height={48} className="h-12 w-12 object-contain" />}
+                  <p className="font-display text-2xl font-extrabold text-navy-900">{a.short}</p>
+                </div>
                 <p className="mt-1 text-sm text-muted">{a.name}</p>
               </div>
             ))}
