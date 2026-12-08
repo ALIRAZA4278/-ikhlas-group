@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { PersonCard } from "@/components/PersonCard";
 import type { Person } from "@/lib/site";
@@ -10,22 +10,20 @@ const FILTERS = ["All", "Permanent", "Visiting"] as const;
 export function FacultyGrid({ people }: { people: Person[] }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [q, setQ] = useState("");
+  // Only show a tab when someone falls under it (e.g. hide "Visiting" when there are no visiting faculty).
+  const filters = FILTERS.filter((f) => f === "All" || people.some((p) => p.type === f));
 
-  const shown = useMemo(
-    () =>
-      people.filter(
-        (p) =>
-          (filter === "All" || p.type === filter) &&
-          `${p.name} ${p.role} ${p.qualification}`.toLowerCase().includes(q.toLowerCase()),
-      ),
-    [people, filter, q],
+  const shown = people.filter(
+    (p) =>
+      (filter === "All" || p.type === filter) &&
+      `${p.name} ${p.role} ${p.qualification ?? ""}`.toLowerCase().includes(q.toLowerCase()),
   );
 
   return (
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex rounded-full border border-line bg-white p-1" role="tablist" aria-label="Filter faculty">
-          {FILTERS.map((f) => (
+        <div className={`inline-flex rounded-full border border-line bg-white p-1 ${filters.length < 3 ? "invisible" : ""}`} role="tablist" aria-label="Filter faculty">
+          {filters.map((f) => (
             <button
               key={f}
               role="tab"

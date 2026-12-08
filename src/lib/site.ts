@@ -317,10 +317,6 @@ export type Person = {
 };
 
 export const faculty: Person[] = [
-  { name: "Rizwan Ur Rasheed", role: "Deputy CEO / Executive Director", qualification: "PhD Scholar, MS Computer Science, MIBM, BS Statistics", dept: "KIPRS", type: "Permanent", img: IMG("/Mr-Rizwan-ur-Rasheed.png") },
-  { name: "Dr Atif Mehmood", role: "Executive Director / Associate Professor", qualification: "MBBS, M.Phil (Physiology), MBA (MHM), CHPE, PhD, PGD Applied Psychology, PGD Biomedical Ethics", dept: "KIPRS", type: "Permanent", img: IMG("/Dr-Atif-Mehmood.png") },
-  { name: "Dr Kaneez Fatima", role: "Principal / Assistant Professor", qualification: "DPT (LUMHS), MScPT", dept: "KIPRS", type: "Permanent", img: IMG("/dr-kaneez.jpg") },
-  { name: "Dr Naveed Ahsan", role: "Professor", qualification: "MBBS, M.Phil (Biochemistry), CHPE", dept: "KIPRS", type: "Permanent", img: IMG("/Dr-Naveed-Ahsan.jpeg") },
   { name: "Sahil Khan", role: "Senior Lecturer", type: "Permanent", img: LOCAL("/faculty/sahil-khan.jpg") },
   { name: "Dr Shiza Fatima", role: "Lecturer", qualification: "MBBS (JSMU)", dept: "KIPRS", type: "Permanent", img: LOCAL("/faculty/shiza-fatima.jpg") },
   { name: "Dr Zoha Khan", role: "Lecturer", qualification: "DPT (UCPT), M.Phil-PT", dept: "KIPRS", type: "Permanent", img: LOCAL("/faculty/zoha.jpg") },
@@ -328,36 +324,14 @@ export const faculty: Person[] = [
   { name: "Dr Nadia Zahid", role: "Lecturer", type: "Permanent", img: LOCAL("/faculty/nadia-zahid.jpg") },
   { name: "Dr Maheen Saleem", role: "Faculty", type: "Permanent", img: LOCAL("/faculty/maheen-saleem.jpg") },
   { name: "Israr Ahmed", role: "Clinical Instructor", type: "Permanent", img: LOCAL("/faculty/israr-ahmed.jpg") },
-  { name: "Dr Rida Noor", role: "Demonstrator", qualification: "DPT (DUHS)", dept: "KIPRS", type: "Permanent", img: IMG("/Mrs-Rida-Noor.jpeg") },
   { name: "Dr Kinza Afzal", role: "Demonstrator", qualification: "DPT (Dewan)", dept: "KIPRS", type: "Permanent", img: LOCAL("/faculty/kinza-afzal.jpg") },
-  { name: "Dr Bisma Faheem", role: "Demonstrator", qualification: "DPT (DUHS)", dept: "KIPRS", type: "Permanent", img: IMG("/dr-bisma.jpg") },
-  { name: "Dr Sobia", role: "Visiting Lecturer", qualification: "BDS, CHPE, MSPH", dept: "KIPRS", type: "Visiting", img: IMG("/Dr-Sobia-Nasir.webp") },
-  { name: "Hafiz Kafeel Azam", role: "Visiting Lecturer", qualification: "BS Islamic History, MS Islamic Studies", dept: "KIPRS", type: "Visiting", img: IMG("/Hafiz-Kafeel-Azam.webp") },
-  { name: "Mr Bilal", role: "Visiting Lecturer", qualification: "B.Com, Computers & IT", dept: "KIPRS", type: "Visiting", img: IMG("/Mr-Bilal-Ahmed.png") },
-  { name: "Ms Sadaf Shahid", role: "Visiting Lecturer", qualification: "MA English", dept: "KIPRS", type: "Visiting", img: IMG("/Sadaf-Shahid.webp") },
-  { name: "Saba Quaiser", role: "Visiting Lecturer", qualification: "PhD, M.Phil, M.Sc, B.Sc", dept: "KIPRS", type: "Visiting" },
-  { name: "Mr Mehtab Ali", role: "Visiting Lecturer", qualification: "M.Phil, Pharm-D", dept: "KIPRS", type: "Visiting", img: IMG("/Mehtab-Ali.webp") },
 ];
 
-export const board: Person[] = [
-  { name: "Dr Ghulam Mustafa Butt", role: "Chairman", img: LOCAL("/faculty/ghulam-mustafa-butt.jpg") },
-  { name: "Mrs Madiha Aamir", role: "CEO & Director Campus", img: LOCAL("/faculty/madiha-amir.jpg") },
-  { name: "Altaf Hussain Butt", role: "Director Coordination", img: IMG("/Altaf-Hussain-Butt-Director-Coordiation.png") },
-  { name: "Mr Rizwan Ur Rasheed", role: "Director", img: IMG("/Mr-Rizwan-ur-Rasheed.png") },
-  { name: "Mr Aamir Shakoor", role: "Director", img: IMG("/Mr-Amir-Shakoor.png") },
-  { name: "Dr Atif Mehmood", role: "Director", img: IMG("/Dr-Atif-Mehmood.png") },
-  { name: "Mr Bilal Ahmed", role: "Director", img: IMG("/Mr-Bilal-Ahmed.png") },
-  { name: "Dr Faiz-ur-Rehman Burki", role: "Director", img: IMG("/Dr-Faizan-ur-Rehman-Burki1.png") },
-];
-
+// Management (Dec 2026 list from IKHLAS)
 export const management: Person[] = [
+  { name: "Dr Ghulam Mustafa Butt", role: "Chairman", img: LOCAL("/faculty/ghulam-mustafa-butt.jpg") },
   { name: "Mrs Madiha Aamir", role: "CEO", img: LOCAL("/faculty/madiha-amir.jpg") },
   { name: "Iftakhar Ahmed", role: "Deputy CEO; Director & Principal, Ikhlas Institute of Nursing", img: LOCAL("/faculty/iftakhar-ahmed.jpg") },
-  { name: "Dr Faiz-ur-Rehman Burki", role: "Director & Principal Secretary to the Chairman", img: IMG("/Dr-Faizan-ur-Rehman-Burki1.png") },
-  { name: "Mr Bilal Ahmed", role: "Director, Ikhlas Education (Pvt) Ltd", img: IMG("/Mr-Bilal-Ahmed.png") },
-  { name: "Muhammad Imran", role: "Senior Finance Manager", img: IMG("/Muhammad-Imran.png") },
-  { name: "Mubashir Nazeer", role: "Deputy Administrator", img: IMG("/Mubashir-Nazeer.png") },
-  { name: "Faiza Shams", role: "Receptionist", img: IMG("/Faiza-Shams.png") },
 ];
 
 export const faqs = [
