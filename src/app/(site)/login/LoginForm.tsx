@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Field, Input } from "@/components/form";
+import { PasswordInput } from "@/components/PasswordInput";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "password" | "link" | "reset";
@@ -66,7 +67,7 @@ export function LoginForm({ next, initialMode, linkError }: { next: string; init
         </Field>
         {mode === "password" && (
           <Field label="Password" htmlFor="l-pass">
-            <Input id="l-pass" name="password" type="password" required autoComplete="current-password" />
+            <PasswordInput id="l-pass" name="password" required autoComplete="current-password" />
           </Field>
         )}
         {msg && (

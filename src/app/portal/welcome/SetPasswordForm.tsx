@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Field, Input } from "@/components/form";
+import { Field } from "@/components/form";
+import { PasswordInput } from "@/components/PasswordInput";
+import { checkPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
 
 export function SetPasswordForm() {
@@ -17,7 +19,8 @@ export function SetPasswordForm() {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         const password = String(fd.get("password"));
-        if (password.length < 8) return setError("Use at least 8 characters.");
+        const weak = checkPassword(password, 8);
+        if (weak) return setError(weak);
         if (password !== fd.get("confirm")) return setError("Passwords don't match.");
         setError(null);
         start(async () => {
@@ -30,11 +33,11 @@ export function SetPasswordForm() {
         });
       }}
     >
-      <Field label="New password" htmlFor="pw" hint="At least 8 characters">
-        <Input id="pw" name="password" type="password" autoComplete="new-password" required minLength={8} />
+      <Field label="New password" htmlFor="pw">
+        <PasswordInput id="pw" name="password" autoComplete="new-password" required minLength={8} rulesMinLength={8} />
       </Field>
       <Field label="Confirm password" htmlFor="pw2">
-        <Input id="pw2" name="confirm" type="password" autoComplete="new-password" required />
+        <PasswordInput id="pw2" name="confirm" autoComplete="new-password" required />
       </Field>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button disabled={pending} className="w-full rounded-full bg-accent py-3.5 text-sm font-bold text-navy-950 hover:bg-accent-600 disabled:opacity-60">

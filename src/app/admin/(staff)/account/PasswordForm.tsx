@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
+import { checkPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
 
-const input = "mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink";
+const input = "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink";
 
 export function PasswordForm() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -16,7 +18,8 @@ export function PasswordForm() {
         const form = e.currentTarget;
         const fd = new FormData(form);
         const password = String(fd.get("password"));
-        if (password.length < 10) return setMsg({ ok: false, text: "Use at least 10 characters for a staff password." });
+        const weak = checkPassword(password, 10);
+        if (weak) return setMsg({ ok: false, text: weak });
         if (password !== fd.get("confirm")) return setMsg({ ok: false, text: "Passwords don't match." });
         start(async () => {
           const { error } = await createClient().auth.updateUser({ password });
@@ -28,11 +31,11 @@ export function PasswordForm() {
     >
       <label className="block text-xs font-semibold text-slate-600">
         New password
-        <input name="password" type="password" autoComplete="new-password" minLength={10} required className={input} />
+        <PasswordInput name="password" autoComplete="new-password" minLength={10} required inputClassName={input} rulesMinLength={10} className="mt-1" />
       </label>
       <label className="block text-xs font-semibold text-slate-600">
         Confirm password
-        <input name="confirm" type="password" autoComplete="new-password" required className={input} />
+        <PasswordInput name="confirm" autoComplete="new-password" required inputClassName={input} className="mt-1" />
       </label>
       <div className="flex items-center gap-3">
         <button disabled={pending} className="rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800 disabled:opacity-60">

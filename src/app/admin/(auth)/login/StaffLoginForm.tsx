@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Field, Input } from "@/components/form";
+import { PasswordInput } from "@/components/PasswordInput";
 import { staffMagicLink, staffPasswordLogin } from "./actions";
 
 export function StaffLoginForm({ next }: { next?: string }) {
@@ -34,7 +35,7 @@ export function StaffLoginForm({ next }: { next?: string }) {
         <Input id="email" name="email" type="email" autoComplete="username" required />
       </Field>
       <Field label="Password" htmlFor="password">
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </Field>
       {pwState?.error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{pwState.error}</p>}
       <button disabled={pwPending} className="w-full rounded-xl bg-navy-900 py-3 text-sm font-bold text-white hover:bg-navy-800 disabled:opacity-60">
