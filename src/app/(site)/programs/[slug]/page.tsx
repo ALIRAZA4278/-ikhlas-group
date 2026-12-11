@@ -73,7 +73,16 @@ export default async function ProgramPage({ params }: PageProps<"/programs/[slug
             <Link href="/programs" className="hover:text-white">Programs</Link> <span aria-hidden>/</span>{" "}
             <span className="text-slate-200">{p.short}</span>
           </nav>
-          <p className="mt-8 text-sm font-semibold text-accent">{p.institute}</p>
+          <div className="mt-8 inline-flex rounded-2xl bg-white p-3 shadow-lg shadow-navy-950/30">
+            <Image
+              src={p.logo.src}
+              alt={p.institute}
+              width={p.logo.width}
+              height={p.logo.height}
+              priority
+              className={`w-auto object-contain ${p.logo.width > p.logo.height * 2 ? "h-12 sm:h-16" : "h-24 sm:h-28"}`}
+            />
+          </div>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-6xl">{p.name}</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">{p.summary}</p>
           <div className="mt-9 flex flex-wrap gap-3">

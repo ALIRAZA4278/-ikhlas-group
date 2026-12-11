@@ -69,6 +69,8 @@ export type Program = {
   name: string;
   short: string;
   institute: string;
+  /** Institute logo with its pixel size (shown in the program page header). */
+  logo: { src: string; width: number; height: number };
   duration: string;
   semesters: number;
   creditHours: number;
@@ -93,6 +95,7 @@ export const programs: Program[] = [
     name: "Doctor of Physical Therapy",
     short: "DPT",
     institute: "Karachi Institute of Physiotherapy & Rehabilitation Sciences (KIPRS)",
+    logo: { src: LOCAL("/logos/kiprs.jpg"), width: 614, height: 155 },
     duration: "5 years",
     semesters: 10,
     creditHours: 175,
@@ -161,6 +164,7 @@ export const programs: Program[] = [
     name: "BS Nursing",
     short: "BSN",
     institute: "Ikhlas Institute of Nursing",
+    logo: { src: LOCAL("/logos/nursing-institute.jpg"), width: 600, height: 529 },
     duration: "4 years + 1-year internship",
     semesters: 8,
     creditHours: 135,
