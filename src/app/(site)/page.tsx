@@ -238,17 +238,17 @@ export default function Home() {
       <section className="py-24">
         <Container className="grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-[2rem] bg-teal-50">
-            <Image src={LOCAL("/faculty/ghulam-mustafa-butt.jpg")} alt="Dr Ghulam Mustafa Butt, Chairman" fill sizes="384px" className="object-cover object-top" />
+            <Image src={LOCAL("/faculty/ghulam-mustafa-butt.jpg")} alt="Dr Ghulam Mustafa, Founder" fill sizes="384px" className="object-cover object-top" />
           </div>
           <figure>
-            <Eyebrow>From the Chairman</Eyebrow>
+            <Eyebrow>From the Founder</Eyebrow>
             {/* TODO(client): replace with an exact line from the Chairman's message */}
             <blockquote className="mt-5 font-display text-2xl font-semibold leading-snug text-navy-900 sm:text-3xl">
               More than careers — we are shaping compassionate professionals for the future of healthcare.
             </blockquote>
             <figcaption className="mt-6">
               <p className="font-bold text-navy-900">Dr Ghulam Mustafa</p>
-              <p className="text-sm text-muted">Chairman, IKHLAS Group of Colleges</p>
+              <p className="text-sm text-muted">Founder, Ikhlas Education (Pvt) Ltd &amp; CEO, Team Mustafa</p>
             </figcaption>
             <ButtonLink href="/about#chairman" variant="ghost" arrow className="mt-6 -ml-6">
               Read the full message

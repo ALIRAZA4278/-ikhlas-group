@@ -329,7 +329,7 @@ export const faculty: Person[] = [
 
 // Management (Dec 2026 list from IKHLAS)
 export const management: Person[] = [
-  { name: "Dr Ghulam Mustafa Butt", role: "Chairman", img: LOCAL("/faculty/ghulam-mustafa-butt.jpg") },
+  { name: "Dr Ghulam Mustafa", role: "Founder, Ikhlas Education (Pvt) Ltd & CEO, Team Mustafa", img: LOCAL("/faculty/ghulam-mustafa-butt.jpg") },
   { name: "Mrs Madiha Aamir", role: "CEO", img: LOCAL("/faculty/madiha-amir.jpg") },
   { name: "Iftakhar Ahmed", role: "Deputy CEO; Director & Principal, Ikhlas Institute of Nursing", img: LOCAL("/faculty/iftakhar-ahmed.jpg") },
 ];

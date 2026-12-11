@@ -96,10 +96,10 @@ export default function AboutPage() {
       <section id="chairman" className="scroll-mt-24 bg-navy-900 py-24 text-white">
         <Container className="grid items-center gap-12 lg:grid-cols-[0.7fr_1.3fr]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] bg-white/5">
-            <Image src={LOCAL("/faculty/ghulam-mustafa-butt.jpg")} alt="Dr Ghulam Mustafa Butt" fill sizes="384px" className="object-cover object-top" />
+            <Image src={LOCAL("/faculty/ghulam-mustafa-butt.jpg")} alt="Dr Ghulam Mustafa" fill sizes="384px" className="object-cover object-top" />
           </div>
           <div>
-            <Eyebrow light>Chairman&apos;s message</Eyebrow>
+            <Eyebrow light>Founder&apos;s message</Eyebrow>
             {/* TODO(client): paste the full, exact Chairman's message here. */}
             <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate-300">
               <p>
@@ -113,7 +113,7 @@ export default function AboutPage() {
               </p>
             </div>
             <p className="mt-8 font-display text-xl font-bold text-white">Dr Ghulam Mustafa</p>
-            <p className="text-sm text-slate-400">Chairman, {site.name}</p>
+            <p className="text-sm text-slate-400">Founder, Ikhlas Education (Pvt) Ltd &amp; CEO, Team Mustafa</p>
           </div>
         </Container>
       </section>
