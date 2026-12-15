@@ -29,7 +29,7 @@ export const site = {
   },
   mapEmbed:
     "https://www.google.com/maps?q=Abul+Hasan+Isphahani+Road+Block+4-A+Gulshan-e-Iqbal+Karachi&output=embed",
-  logo: IMG("/logo1.png"),
+  logo: LOCAL("/legacy/logo1.png"),
 };
 
 export const nav = [
@@ -301,14 +301,14 @@ export const events = [
   { title: "Earth Day Walk", tag: "Community", img: LOCAL("/events/earth-day.jpg") },
   { title: "Student Awards Ceremony", tag: "Campus", img: LOCAL("/events/awards.jpg") },
   { title: "Seminar & Guest Speakers", tag: "Academics", img: LOCAL("/events/seminar.jpg") },
-  { title: "Independence Day Celebration", tag: "Campus", img: IMG("/independence1.jfif") },
-  { title: "Visit to Edhi Shelter Home", tag: "Community", img: IMG("/Edhi_Shelter_Home_1.jpg") },
-  { title: "Nurses Day Celebrations", tag: "Nursing", img: IMG("/Nurses_Day_Celebrations_1.jpg") },
-  { title: "Staff & Student Picnic, Sandspit 2024", tag: "Campus", img: IMG("/picinic1.jfif") },
-  { title: "Annual KIPRS Lunch", tag: "Campus", img: IMG("/lunch1.jfif") },
-  { title: "Faculty Development: Learning Outcomes & Bloom's Taxonomy", tag: "Academics", img: IMG("/facultydev4.jfif") },
-  { title: "Plantation Day", tag: "Community", img: IMG("/plant1.jfif") },
-  { title: "Workshop by Dr Fahad Farooq Lasi", tag: "Academics", img: IMG("/las1.jfif") },
+  { title: "Independence Day Celebration", tag: "Campus", img: LOCAL("/legacy/independence1.jpg") },
+  { title: "Visit to Edhi Shelter Home", tag: "Community", img: LOCAL("/legacy/edhi-shelter-home-1.jpg") },
+  { title: "Nurses Day Celebrations", tag: "Nursing", img: LOCAL("/legacy/nurses-day-celebrations-1.jpg") },
+  { title: "Staff & Student Picnic, Sandspit 2024", tag: "Campus", img: LOCAL("/legacy/picinic1.jpg") },
+  { title: "Annual KIPRS Lunch", tag: "Campus", img: LOCAL("/legacy/lunch1.jpg") },
+  { title: "Faculty Development: Learning Outcomes & Bloom's Taxonomy", tag: "Academics", img: LOCAL("/legacy/facultydev4.jpg") },
+  { title: "Plantation Day", tag: "Community", img: LOCAL("/legacy/plant1.jpg") },
+  { title: "Workshop by Dr Fahad Farooq Lasi", tag: "Academics", img: LOCAL("/legacy/las1.jpg") },
 ];
 
 export type Person = {
