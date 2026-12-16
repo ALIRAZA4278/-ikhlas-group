@@ -91,6 +91,7 @@ export function ReviewStep({ sections, progress, locked, submittedAt }: { sectio
                     router.refresh();
                     return;
                   }
+                  (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "CompleteRegistration");
                   router.push("/portal/fee?submitted=1");
                   router.refresh();
                 })
