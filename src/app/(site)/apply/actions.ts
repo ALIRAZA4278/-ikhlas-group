@@ -91,11 +91,13 @@ export async function signUpApplicant(formData: FormData): Promise<SignupResult>
 
   if (error) {
     // Unique mobile/email violations surface from the signup trigger as a database error.
+    // Log every failure: a 429 or "not authorized" here means a lost lead, and the message
+    // tells a project-wide mail limit apart from a per-address cooldown.
+    console.error("signup failed", error.status, error.message);
     if (/database error/i.test(error.message)) return { status: "exists" };
     if (/invalid|not authorized/i.test(error.message))
       return { status: "invalid", message: "We couldn't send an email to that address. Please check it and try again." };
     if (error.status === 429) return { status: "error", message: "Too many emails sent. Please wait a minute and try again." };
-    console.error("signup failed", error.status, error.message);
     return { status: "error", message: "Something went wrong creating your account. Please try again or WhatsApp us." };
   }
 
