@@ -36,10 +36,11 @@ Apply Now → server action checks duplicates → `signInWithOtp` creates the au
 - [ ] **Custom SMTP (Resend)** — Authentication → Emails → SMTP. The built-in mailer only sends to your own Supabase team emails and ~2 emails/hour.
 - [ ] **URL configuration** — Authentication → URL Configuration: Site URL = production domain; add `http://localhost:3000/**` and `https://<domain>/**` to Redirect URLs.
 - [ ] **Email templates (required — makes links work in any browser)** — Authentication → Emails → Templates. Replace the link `{{ .ConfirmationURL }}` with:
-  - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/portal/welcome`
-  - Magic Link: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/portal`
-  - Reset Password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/portal/welcome?reset=1`
-  - Make sure Site URL (URL Configuration) is `http://localhost:3000` while testing.
+  - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}`
+  - Magic Link: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}`
+  - Reset Password: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next={{ .RedirectTo }}`
+  - Keep `next` last. `{{ .RedirectTo }}` carries the destination each flow asked for (staff → `/admin/account`, applicants → `/portal/welcome`, reset → `/portal/welcome?reset=1`); `/auth/confirm` unwraps it and only accepts our own origin.
+  - Site URL (URL Configuration) must be the production domain (`https://ikhlasedu.com`) on the live project; use `http://localhost:3000` only on a test project.
 - [ ] **Service role key** — copy from Project Settings → API Keys into `SUPABASE_SERVICE_ROLE_KEY` (needed for the admin dashboard and the first super-admin).
 - [ ] Move the project into an IKHLAS-owned organization before handover (currently in "Pet Stories").
 
