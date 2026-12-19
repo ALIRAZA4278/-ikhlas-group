@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { PasswordInput } from "@/components/PasswordInput";
 import { ROLE_HELP, ROLE_LABEL, type StaffRole } from "@/lib/admin-labels";
-import { addStaff, updateStaff } from "./actions";
+import { addStaff, setStaffPassword, updateStaff } from "./actions";
 
 const input = "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink";
 const ROLES = Object.keys(ROLE_LABEL) as StaffRole[];
@@ -11,7 +12,7 @@ export function AddStaffForm() {
   const [state, action, pending] = useActionState(addStaff, null);
   const [role, setRole] = useState<StaffRole>("officer");
   return (
-    <form action={action} className="grid gap-3 md:grid-cols-2">
+    <form action={action} onReset={() => setRole("officer")} className="grid gap-3 md:grid-cols-2">
       <label className="text-xs font-semibold text-slate-600">
         Full name
         <input name="name" required maxLength={80} className={`${input} mt-1`} />
@@ -30,6 +31,13 @@ export function AddStaffForm() {
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
         </select>
         <span className="mt-1 block font-normal text-muted">{ROLE_HELP[role]}</span>
+      </label>
+      <label className="text-xs font-semibold text-slate-600 md:col-span-2">
+        Temporary password (recommended)
+        <PasswordInput name="password" autoComplete="new-password" inputClassName={input} rulesMinLength={10} className="mt-1 md:max-w-md" />
+        <span className="mt-1 block font-normal text-muted">
+          Give this to them so they can sign in right away; they change it under My account. Leave empty to use an email sign-in link instead (needs SMTP).
+        </span>
       </label>
       <fieldset className="text-xs font-semibold text-slate-600">
         <legend>Programs</legend>
@@ -117,8 +125,49 @@ export function StaffRowControls({
         >
           {isActive ? "Deactivate" : "Reactivate"}
         </button>
+        {!isSelf && isActive && <SetPasswordButton id={id} />}
         {error && <p role="alert" className="mt-1 max-w-48 text-xs text-red-700">{error}</p>}
       </td>
     </>
+  );
+}
+
+function SetPasswordButton({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  if (!open)
+    return (
+      <button type="button" onClick={() => { setOpen(true); setMsg(null); }} className="ml-2 rounded-md border border-line px-2.5 py-1 text-xs font-semibold text-navy-900 hover:bg-slate-50">
+        Set password
+      </button>
+    );
+
+  return (
+    <form
+      className="mt-2 w-64 space-y-2 rounded-lg border border-line bg-slate-50 p-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const password = String(new FormData(form).get("password") ?? "");
+        start(async () => {
+          const res = await setStaffPassword({ id, password });
+          setMsg(res.ok ? { ok: true, text: res.message ?? "Password set." } : { ok: false, text: res.error });
+          if (res.ok) form.reset();
+        });
+      }}
+    >
+      <PasswordInput name="password" autoComplete="new-password" required inputClassName="w-full rounded-md border border-line bg-white px-2 py-1.5 text-sm" rulesMinLength={10} />
+      <div className="flex gap-2">
+        <button disabled={pending} className="rounded-md bg-navy-900 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-60">
+          {pending ? "Saving…" : "Save password"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="px-2 py-1 text-xs font-semibold text-slate-600">
+          Close
+        </button>
+      </div>
+      {msg && <p role="status" className={`text-xs ${msg.ok ? "text-teal-700" : "text-red-700"}`}>{msg.text}</p>}
+    </form>
   );
 }

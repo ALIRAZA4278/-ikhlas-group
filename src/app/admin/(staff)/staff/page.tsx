@@ -40,8 +40,8 @@ export default async function StaffPage() {
       <Card title="Add a staff member" className="mb-6">
         <AddStaffForm />
         <p className="mt-3 text-xs text-muted">
-          They sign in at <span className="font-mono">/admin/login</span> → “Get a sign-in link” with this email, then set a password under My account.
-          Sign-in emails need custom SMTP set up in Supabase (see SETUP.md).
+          With a temporary password they sign in at <span className="font-mono">ikhlasedu.com/admin/login</span> → “Use password” straight away, then change it
+          under My account. For someone already in the list, use <strong>Set password</strong>. Email sign-in links only work once SMTP is set up in Supabase.
         </p>
       </Card>
       <div className="overflow-x-auto rounded-xl border border-line bg-white">

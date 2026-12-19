@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type InputHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes } from "react";
 import { Check, Eye, EyeOff, X } from "lucide-react";
 import { passwordRules } from "@/lib/password";
 
@@ -18,13 +18,24 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
 export function PasswordInput({ inputClassName, className, rulesMinLength, onChange, ...props }: Props) {
   const [show, setShow] = useState(false);
   const [value, setValue] = useState("");
+  const ref = useRef<HTMLInputElement>(null);
   const rules = rulesMinLength ? passwordRules(rulesMinLength) : [];
+
+  // Keep the checklist in sync when the surrounding form is reset (e.g. after a successful submit).
+  useEffect(() => {
+    const form = ref.current?.form;
+    if (!form) return;
+    const onReset = () => setValue("");
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  }, []);
 
   return (
     <div className={className}>
       <div className="relative">
         <input
           {...props}
+          ref={ref}
           type={show ? "text" : "password"}
           onChange={(e) => {
             setValue(e.target.value);
