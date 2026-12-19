@@ -45,6 +45,20 @@ export const can = {
   seeLeads: (r: StaffRole) => r !== "accounts",
 };
 
+/**
+ * Programs (DPT / BS Nursing) with no active officer in round-robin, when auto-assign is on.
+ * New sign-ups for these programs would be left unassigned, so the dashboard warns about it.
+ */
+export async function programsWithoutOfficer(supabase: Awaited<ReturnType<typeof createClient>>): Promise<string[]> {
+  const [{ data: settings }, { data: officers }] = await Promise.all([
+    supabase.from("settings").select("auto_assign").maybeSingle(),
+    supabase.from("staff_users").select("programs").eq("role", "officer").eq("is_active", true).eq("in_round_robin", true),
+  ]);
+  if (settings?.auto_assign === false) return [];
+  const covered = new Set((officers ?? []).flatMap((o) => o.programs as string[]));
+  return (["DPT", "BSN"] as const).filter((p) => !covered.has(p)).map((p) => (p === "DPT" ? "DPT" : "BS Nursing"));
+}
+
 /** Signed URL (10 min) for a stored file path like "documents/<applicant>/<file>". */
 export async function signedUrl(supabase: Awaited<ReturnType<typeof createClient>>, filePath: string | null) {
   if (!filePath) return null;

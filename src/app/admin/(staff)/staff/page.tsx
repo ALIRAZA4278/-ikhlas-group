@@ -67,7 +67,13 @@ export default async function StaffPage() {
                     {r.phone && <> · {r.phone}</>}
                   </p>
                   <p className="text-[11px] text-muted">
-                    {!r.is_active ? "Deactivated" : r.auth_user_id ? "Has signed in" : "Hasn't signed in yet"}
+                    {!r.is_active ? (
+                      "Deactivated"
+                    ) : r.auth_user_id ? (
+                      "Has signed in"
+                    ) : (
+                      <span className="text-amber-700">Hasn&apos;t signed in yet: give them a password with Set password</span>
+                    )}
                     {r.last_assigned_at && <> · last lead {relative(r.last_assigned_at)}</>}
                   </p>
                 </td>

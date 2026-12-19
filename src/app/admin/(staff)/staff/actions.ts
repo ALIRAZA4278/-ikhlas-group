@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { friendly, requireStaff, type ActionResult } from "@/lib/admin";
+import { studentNumberForEmail } from "@/lib/account-guards";
 import { checkPassword } from "@/lib/password";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -65,6 +66,9 @@ export async function addStaff(_prev: ActionResult | null, formData: FormData): 
 
   const { supabase } = await requireStaff(["super_admin"]);
   const d = parsed.data;
+  // Guard: a student email can't be staff (that person could never get into the admin panel).
+  const studentNo = await studentNumberForEmail(d.email);
+  if (studentNo) return { ok: false, error: `${d.email} is already registered as a student (${studentNo}). Use a different email for staff.` };
   const { error } = await supabase.from("staff_users").insert({
     name: d.name,
     email: d.email,

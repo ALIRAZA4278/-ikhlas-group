@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
+import { isStaffEmail } from "@/lib/account-guards";
 import { createClient, siteUrl } from "@/lib/supabase/server";
 import { howHeardOptions } from "@/lib/site";
 
@@ -62,6 +63,11 @@ export async function signUpApplicant(formData: FormData): Promise<SignupResult>
   const { data: exists, error: existsErr } = await supabase.rpc("applicant_exists", { p_email: d.email, p_mobile: d.mobile });
   if (existsErr) return { status: "error", message: "We couldn't reach the admission system. Please try again." };
   if (exists) return { status: "exists" };
+
+  // Guard: a staff email must never become a student account (it would lock that person out of the admin panel).
+  if (await isStaffEmail(d.email)) {
+    return { status: "invalid", message: "This email belongs to an IKHLAS staff account. Please apply with a different email address." };
+  }
 
   const { error } = await supabase.auth.signInWithOtp({
     email: d.email,

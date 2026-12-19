@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AlertCircle, ArrowDownRight, ArrowUpRight, Banknote, Clock, FileSearch, PhoneOff, UserX } from "lucide-react";
-import { requireStaff } from "@/lib/admin";
+import { programsWithoutOfficer, requireStaff } from "@/lib/admin";
 import { LEAD_STATUS_LABEL, LEAD_STATUS_ORDER, STAGE_LABEL, type LeadStatus, type Stage } from "@/lib/admin-labels";
 import { Card, PageHeader, Segmented, pct } from "./ui";
 
@@ -35,7 +35,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
   const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30;
   const denied = sp.denied === "1";
 
-  const { data, error } = await supabase.rpc("admin_dashboard", { p_program: program, p_days: days });
+  const [{ data, error }, uncovered] = await Promise.all([
+    supabase.rpc("admin_dashboard", { p_program: program, p_days: days }),
+    staff.role === "super_admin" || staff.role === "manager" ? programsWithoutOfficer(supabase) : Promise.resolve([] as string[]),
+  ]);
   if (error || !data) return <p className="text-sm text-red-700">Couldn&apos;t load the dashboard. Refresh to try again.</p>;
   const d = data as Dashboard;
 
@@ -64,6 +67,13 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
 
   return (
     <>
+      {uncovered.length > 0 && (
+        <p role="alert" className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <AlertCircle className="h-4 w-4" aria-hidden />
+          No active admission officer for {uncovered.join(" and ")}: new sign-ups will stay unassigned.
+          {staff.role === "super_admin" && <Link href="/admin/staff" className="font-semibold underline">Add an officer under Staff</Link>}
+        </p>
+      )}
       {denied && (
         <p role="alert" className="mb-4 flex items-center gap-2 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <AlertCircle className="h-4 w-4" aria-hidden /> Your role doesn&apos;t have access to that page.
