@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { MessageCircle } from "lucide-react";
 import { relative, pkt, waLink, type LeadStatus, type Stage } from "@/lib/admin-labels";
 import { LeadStatusBadge, ProgramBadge, StageBadge } from "../ui";
+import { DeleteLeads, PickUpButton } from "./[id]/LeadTools";
 import { assignLeads } from "./actions";
 
 export type LeadRow = {
@@ -31,20 +33,35 @@ export function LeadsTable({
   officerName,
   officers,
   canAssign,
+  canClaim,
+  canDelete,
   showOfficer,
+  listHref,
   now,
 }: {
   rows: LeadRow[];
   officerName: Record<string, string>;
   officers: { id: string; name: string }[];
   canAssign: boolean;
+  canClaim: boolean;
+  canDelete: boolean;
   showOfficer: boolean;
+  /** This list with its current filters. The pop-up opens on top of it. */
+  listHref: string;
   now: number;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [officer, setOfficer] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const router = useRouter();
+  const [opening, startOpen] = useTransition();
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const popupHref = (id: string) => `${listHref}${listHref.includes("?") ? "&" : "?"}lead=${id}`;
+  const open = (id: string) => {
+    setOpeningId(id);
+    startOpen(() => router.push(popupHref(id), { scroll: false }));
+  };
   const allChecked = rows.length > 0 && rows.every((r) => selected.has(r.id));
 
   const toggle = (id: string) =>
@@ -61,7 +78,7 @@ export function LeadsTable({
     <div className="rounded-xl border border-line bg-white">
       {canAssign && (
         <div className={`flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-sm ${selected.size ? "bg-amber-50/60" : ""}`}>
-          <span className="font-medium text-navy-900">{selected.size ? `${selected.size} selected` : "Select leads to assign"}</span>
+          <span className="font-medium text-navy-900">{selected.size ? `${selected.size} selected` : canDelete ? "Select leads to assign or delete" : "Select leads to assign"}</span>
           <select
             value={officer}
             onChange={(e) => setOfficer(e.target.value)}
@@ -90,6 +107,15 @@ export function LeadsTable({
           >
             {pending ? "Saving…" : "Apply"}
           </button>
+          {canDelete && selected.size > 0 && (
+            <DeleteLeads
+              ids={[...selected]}
+              onDone={(text) => {
+                setMsg({ ok: true, text });
+                setSelected(new Set());
+              }}
+            />
+          )}
           {msg && <span role="status" className={msg.ok ? "text-teal-700" : "text-red-700"}>{msg.text}</span>}
         </div>
       )}
@@ -122,14 +148,33 @@ export function LeadsTable({
               const overdue = r.next_follow_up_at && new Date(r.next_follow_up_at).getTime() < now;
               const percent = r.applications?.percent_complete ?? 0;
               return (
-                <tr key={r.id} className={`border-t border-line align-top hover:bg-slate-50/70 ${selected.has(r.id) ? "bg-amber-50/40" : ""}`}>
+                <tr
+                  key={r.id}
+                  onClick={(e) => {
+                    // Anywhere on the row opens the pop-up, except its own links, buttons and checkbox.
+                    if (!(e.target as HTMLElement).closest("a, button, input")) open(r.id);
+                  }}
+                  className={`cursor-pointer border-t border-line align-top hover:bg-slate-50/70 ${selected.has(r.id) ? "bg-amber-50/40" : ""} ${opening && openingId === r.id ? "animate-pulse bg-teal-50" : ""}`}
+                >
                   {canAssign && (
                     <td className="px-3 py-2.5">
                       <input type="checkbox" aria-label={`Select ${r.full_name}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} />
                     </td>
                   )}
                   <td className="px-3 py-2.5">
-                    <Link href={`/admin/leads/${r.id}`} className="font-semibold text-navy-900 hover:underline">{r.full_name}</Link>
+                    <Link
+                      href={popupHref(r.id)}
+                      scroll={false}
+                      prefetch={false}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                        e.preventDefault();
+                        open(r.id);
+                      }}
+                      className="font-semibold text-navy-900 hover:underline"
+                    >
+                      {r.full_name}
+                    </Link>
                     <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                       <ProgramBadge program={r.program} />
                       <span className="font-mono">{r.applicant_no}</span>
@@ -158,7 +203,7 @@ export function LeadsTable({
                   <td className="px-3 py-2.5"><LeadStatusBadge status={r.lead_status} /></td>
                   {showOfficer && (
                     <td className="px-3 py-2.5">
-                      {r.assigned_officer_id ? officerName[r.assigned_officer_id] ?? "—" : <span className="font-semibold text-amber-700">Unassigned</span>}
+                      {r.assigned_officer_id ? officerName[r.assigned_officer_id] ?? "—" : canClaim ? <PickUpButton applicantId={r.id} compact /> : <span className="font-semibold text-amber-700">Unassigned</span>}
                     </td>
                   )}
                   <td className="px-3 py-2.5 text-muted">{relative(r.last_contacted_at)}</td>

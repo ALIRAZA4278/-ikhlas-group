@@ -10,7 +10,7 @@ import { Field, Input, Select } from "@/components/form";
 import { ATTRIBUTION_KEY } from "@/components/UtmCapture";
 import { howHeardOptions } from "@/lib/site";
 
-type Errors = Partial<Record<"name" | "mobile" | "email" | "program" | "city" | "cnic" | "how_heard" | "consent", string>>;
+type Errors = Partial<Record<"name" | "mobile" | "email" | "program" | "city" | "cnic" | "consent", string>>;
 
 function validate(f: FormData): Errors {
   const e: Errors = {};
@@ -23,8 +23,7 @@ function validate(f: FormData): Errors {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Enter a valid email — it becomes your portal login.";
   if (!f.get("program")) e.program = "Choose a program.";
   if (!String(f.get("city") ?? "").trim()) e.city = "Enter your city.";
-  if (cnic && cnic.length !== 13) e.cnic = "CNIC / B-Form must be 13 digits.";
-  if (!f.get("how_heard")) e.how_heard = "Tell us how you heard about IKHLAS.";
+  if (cnic.length !== 13) e.cnic = cnic ? "CNIC / B-Form must be 13 digits." : "Enter your CNIC or B-Form number.";
   if (!f.get("consent")) e.consent = "Please agree so our admission team can contact you.";
   return e;
 }
@@ -125,9 +124,10 @@ export function ApplyForm({ defaultProgram }: { defaultProgram?: string }) {
       </Field>
       <Field
         label="CNIC / B-Form"
+        required
         htmlFor="cnic"
         error={errors.cnic}
-        hint={<span className="flex justify-between"><span>Numbers only, no dashes (optional)</span><span className="tabular-nums">{cnic.length}/13</span></span>}
+        hint={<span className="flex justify-between"><span>Numbers only, no dashes</span><span className="tabular-nums">{cnic.length}/13</span></span>}
       >
         <Input
           id="cnic"
@@ -138,9 +138,9 @@ export function ApplyForm({ defaultProgram }: { defaultProgram?: string }) {
           aria-invalid={!!errors.cnic}
         />
       </Field>
-      <Field label="How did you hear about IKHLAS?" required htmlFor="how_heard" error={errors.how_heard}>
-        <Select id="how_heard" name="how_heard" defaultValue="" aria-invalid={!!errors.how_heard}>
-          <option value="" disabled>Select one</option>
+      <Field label="How did you hear about IKHLAS? (optional)" htmlFor="how_heard">
+        <Select id="how_heard" name="how_heard" defaultValue="">
+          <option value="">Prefer not to say</option>
           {howHeardOptions.map((o) => (
             <option key={o}>{o}</option>
           ))}

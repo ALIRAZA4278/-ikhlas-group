@@ -40,6 +40,8 @@ export const can = {
   assign: (r: StaffRole) => r === "super_admin" || r === "manager",
   verifyPayments: (r: StaffRole) => r === "super_admin" || r === "manager" || r === "accounts",
   workLeads: (r: StaffRole) => r === "super_admin" || r === "manager" || r === "officer",
+  claim: (r: StaffRole) => r === "officer" || r === "manager",
+  deleteLeads: (r: StaffRole) => r === "super_admin" || r === "manager",
   confirmAdmission: (r: StaffRole) => r === "super_admin" || r === "manager",
   manageStaff: (r: StaffRole) => r === "super_admin",
   seeLeads: (r: StaffRole) => r !== "accounts",

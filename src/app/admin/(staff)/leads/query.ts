@@ -38,8 +38,8 @@ export function parseLeadFilters(sp: Params | URLSearchParams): LeadFilters {
 }
 
 /**
- * Builds the filtered, sorted applicants query. RLS already limits officers to their own leads;
- * the filters only narrow further. Returned inside an object: the builder is thenable, so returning
+ * Builds the filtered, sorted applicants query. RLS limits officers to their own leads plus
+ * unassigned ones; the list shows their own unless they open "Available to pick up" (officer=none). Returned inside an object: the builder is thenable, so returning
  * it bare from an async function would run it before the caller adds paging or limits.
  */
 export async function leadsQuery(supabase: Supabase, staff: Staff, f: LeadFilters, columns: string, count = false) {
@@ -55,7 +55,8 @@ export async function leadsQuery(supabase: Supabase, staff: Staff, f: LeadFilter
   if (f.program) q = q.eq("program", f.program);
   if (f.stage) q = q.eq("stage", f.stage);
   if (f.status) q = q.eq("lead_status", f.status);
-  if (f.officer === "none") q = q.is("assigned_officer_id", null);
+  if (staff.role === "officer" && f.officer !== "none") q = q.eq("assigned_officer_id", staff.id);
+  else if (f.officer === "none") q = q.is("assigned_officer_id", null);
   else if (f.officer === "me") q = q.eq("assigned_officer_id", staff.id);
   else if (/^[0-9a-f-]{36}$/.test(f.officer)) q = q.eq("assigned_officer_id", f.officer);
   if (f.due) {

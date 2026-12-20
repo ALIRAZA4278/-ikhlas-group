@@ -25,6 +25,15 @@ Migrations live in `supabase/migrations/` and are already applied to the project
 - Roles: super admin (everything), manager (all leads, assign, verify, confirm admission), officer (only their assigned leads), accounts (payment queue), viewer (read-only dashboard).
 - Stage moves by staff: verify payment → Fee verified → Test / interview → Admission confirmed (lead status becomes Converted).
 
+## Lead tools and phone intake (Dec 19)
+Applied to the test project on Dec 19. **The live database still needs them**, in this order: `20261219000010_lead_status_spam.sql`, `20261219000011_lead_tools.sql`, `20261219000012_phone_intake.sql`. Run 10 on its own first, and back up before starting.
+- **Staff document uploads:** `20261219000013_staff_documents.sql` comes after 12. Applied to the test project on Dec 19. **The live database still needs it**; until then, staff uploads there fail with an error. Officers can upload or replace the photo and documents on leads they've picked up, before or after the form is started or submitted. They can also upload or replace the fee receipt once the form is submitted; accounts or a manager still verifies it. Replaced files stay in Storage; their paths are in `audit_log`.
+- Officers work the leads they've picked up: edit details, fill in the admission form, move it as far as "Form submitted" (needs a CNIC and every required field and document).
+- Portal passwords: officers and managers can set one until the student first signs in. After that only a super admin can. Passwords are stored hashed, so nobody can view one. The student must choose their own at next sign-in.
+- The "portal is ready" email never contains the password. Staff pass it on by phone or WhatsApp.
+- Emails from the admin need `RESEND_API_KEY` and `EMAIL_FROM` on the server.
+- Deleted leads stay in the database. To clear one for good, delete the person in Supabase → Authentication → Users and the row in `applicants`, plus their files in Storage.
+
 ## Before launch
 - [ ] Delete the demo leads: `delete from applicants where email like '%@demo.ikhlas.test';` (their auth users too, if any)
 - [ ] Deactivate or delete the `@ikhlas.test` staff accounts and create real staff.

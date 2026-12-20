@@ -32,6 +32,7 @@ export const DOC_TYPES: Record<string, { label: string; hint?: string; bucket: "
   character_certificate: { label: "Character certificate", bucket: "documents" },
   migration_certificate: { label: "Migration certificate", hint: "Required because of your HSSC board.", bucket: "documents" },
   experience_certificate: { label: "Experience certificate", hint: "Optional — only if you listed work experience.", bucket: "documents" },
+  other_document: { label: "Other document", hint: "Anything else admissions asked for.", bucket: "documents" },
 };
 
 export const BOARD_CITY = [

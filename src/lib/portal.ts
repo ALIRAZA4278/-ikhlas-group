@@ -38,8 +38,11 @@ export type Application = {
   locked: boolean;
 };
 
-/** Loads the signed-in applicant (RLS limits the row to their own). Redirects if not signed in. */
-export async function requireApplicant() {
+/**
+ * Loads the signed-in applicant (RLS limits the row to their own). Redirects if not signed in, and sends
+ * anyone using a temporary password from staff to choose their own first.
+ */
+export async function requireApplicant({ allowTemporaryPassword = false } = {}) {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) redirect("/login");
@@ -54,6 +57,10 @@ export async function requireApplicant() {
   if (!data) {
     const { data: role } = await supabase.rpc("link_staff_account");
     if (role) redirect("/admin/account?welcome=1");
+  }
+  if (data && !allowTemporaryPassword) {
+    const { data: temporary } = await supabase.rpc("my_password_is_temporary");
+    if (temporary) redirect("/portal/welcome");
   }
 
   return { supabase, applicant: data, userId: claims.claims.sub };

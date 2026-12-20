@@ -11,7 +11,8 @@ export type LeadStatus =
   | "not_interested"
   | "not_reachable"
   | "not_eligible"
-  | "joined_elsewhere";
+  | "joined_elsewhere"
+  | "spam";
 export type Stage =
   | "signed_up"
   | "portal_activated"
@@ -33,7 +34,7 @@ export const ROLE_LABEL: Record<StaffRole, string> = {
 export const ROLE_HELP: Record<StaffRole, string> = {
   super_admin: "Everything, including staff accounts, fees and bank details.",
   manager: "All leads, assign and reassign, verify documents and payments, confirm admissions.",
-  officer: "Only leads assigned to them: calls, notes, follow-ups, lead status, document review.",
+  officer: "Their own leads, plus unassigned leads they can pick up: calls, comments, emails, details, document review.",
   accounts: "Payment verification queue.",
   viewer: "Dashboard and lead list, read-only.",
 };
@@ -61,9 +62,10 @@ export const LEAD_STATUS_LABEL: Record<LeadStatus, string> = {
   not_reachable: "Not reachable",
   not_eligible: "Not eligible",
   joined_elsewhere: "Joined elsewhere",
+  spam: "Spam",
 };
 export const LEAD_STATUS_ORDER = Object.keys(LEAD_STATUS_LABEL) as LeadStatus[];
-export const CLOSED_STATUSES: LeadStatus[] = ["converted", "not_interested", "not_reachable", "not_eligible", "joined_elsewhere"];
+export const CLOSED_STATUSES: LeadStatus[] = ["converted", "not_interested", "not_reachable", "not_eligible", "joined_elsewhere", "spam"];
 
 export const LEAD_STATUS_TONE: Record<LeadStatus, string> = {
   new: "bg-sky-50 text-sky-800 ring-sky-200",
@@ -76,6 +78,7 @@ export const LEAD_STATUS_TONE: Record<LeadStatus, string> = {
   not_reachable: "bg-slate-100 text-slate-600 ring-slate-200",
   not_eligible: "bg-slate-100 text-slate-600 ring-slate-200",
   joined_elsewhere: "bg-slate-100 text-slate-600 ring-slate-200",
+  spam: "bg-red-50 text-red-700 ring-red-200",
 };
 
 export const ACTIVITY_TYPES = [

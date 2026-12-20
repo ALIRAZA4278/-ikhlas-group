@@ -4,7 +4,7 @@ import { SetPasswordForm } from "./SetPasswordForm";
 export const metadata = { title: "Set your password" };
 
 export default async function WelcomePage({ searchParams }: PageProps<"/portal/welcome">) {
-  const { applicant } = await requireApplicant();
+  const { applicant } = await requireApplicant({ allowTemporaryPassword: true });
   const sp = await searchParams;
   const isReset = !!sp.reset;
   const firstName = applicant?.full_name.split(" ")[0];

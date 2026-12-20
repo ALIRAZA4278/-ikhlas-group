@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { can, requireStaff } from "@/lib/admin";
 import { LEAD_STATUS_LABEL, LEAD_STATUS_ORDER, STAGE_LABEL, STAGE_ORDER } from "@/lib/admin-labels";
-import { PageHeader } from "../ui";
+import { PageHeader, Segmented } from "../ui";
+import { LeadPopup } from "./LeadPopup";
 import { LeadsTable, type LeadRow } from "./LeadsTable";
 import { leadsQuery, parseLeadFilters } from "./query";
 
@@ -17,6 +18,12 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
   const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : 1) || 1);
 
   const { data: officers } = await supabase.from("staff_users").select("id, name, role").eq("is_active", true).in("role", ["officer", "manager"]).order("name");
+
+  // Leads nobody has picked up yet, for the officers' second tab.
+  const isOfficer = staff.role === "officer";
+  const { count: available } = isOfficer
+    ? await supabase.from("applicants").select("id", { count: "exact", head: true }).is("assigned_officer_id", null)
+    : { count: 0 };
 
   const { query } = await leadsQuery(
     supabase,
@@ -38,18 +45,35 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
     const s = u.toString();
     return `/admin/leads${s ? `?${s}` : ""}`;
   };
-  const anyFilter = f.q || f.program || f.stage || f.status || f.officer || f.due || f.docs;
+  const openLead = typeof sp.lead === "string" ? sp.lead : null;
+  const anyFilter = f.q || f.program || f.stage || f.status || (!isOfficer && f.officer) || f.due || f.docs;
   const select = "h-9 rounded-lg border border-line bg-white px-2.5 text-sm text-ink";
 
   return (
     <>
       <PageHeader
-        title={staff.role === "officer" ? "My leads" : "Leads"}
+        title={!isOfficer ? "Leads" : f.officer === "none" ? "Available leads" : "My leads"}
         subtitle={`${total} lead${total === 1 ? "" : "s"}${anyFilter ? (total === 1 ? " matches your filters" : " match your filters") : ""}`}
         actions={
-          <a href={`/admin/leads/export?${new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][])}`} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-50">
-            Export CSV
-          </a>
+          <>
+            {isOfficer && (
+              <Segmented
+                current={f.officer === "none" ? "none" : "mine"}
+                items={[
+                  { value: "mine", label: "My leads", href: "/admin/leads" },
+                  { value: "none", label: `Available to pick up (${available ?? 0})`, href: "/admin/leads?officer=none" },
+                ]}
+              />
+            )}
+            {can.deleteLeads(staff.role) && (
+              <Link href="/admin/leads/deleted" className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-50">
+                <Trash2 className="h-4 w-4" aria-hidden /> Deleted leads
+              </Link>
+            )}
+            <a href={`/admin/leads/export?${new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][])}`} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-navy-900 hover:bg-slate-50">
+              Export CSV
+            </a>
+          </>
         }
       />
 
@@ -72,7 +96,9 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
           <option value="">Any lead status</option>
           {LEAD_STATUS_ORDER.map((s) => <option key={s} value={s}>{LEAD_STATUS_LABEL[s]}</option>)}
         </select>
-        {staff.role !== "officer" && (
+        {isOfficer ? (
+          f.officer === "none" && <input type="hidden" name="officer" value="none" />
+        ) : (
           <select name="officer" defaultValue={f.officer} className={select} aria-label="Officer">
             <option value="">Any officer</option>
             <option value="none">Unassigned</option>
@@ -92,7 +118,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         </select>
         {f.docs && <input type="hidden" name="docs" value={f.docs} />}
         <button className="h-9 rounded-lg bg-navy-900 px-4 text-sm font-semibold text-white hover:bg-navy-800">Apply</button>
-        {anyFilter && <Link href="/admin/leads" className="text-sm font-semibold text-teal-700 hover:underline">Clear</Link>}
+        {anyFilter && <Link href={isOfficer && f.officer === "none" ? "/admin/leads?officer=none" : "/admin/leads"} className="text-sm font-semibold text-teal-700 hover:underline">Clear</Link>}
       </form>
       {f.docs && <p className="mb-3 text-sm text-muted">Showing submitted applications with documents waiting for review.</p>}
 
@@ -104,7 +130,10 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
           officerName={officerName}
           officers={(officers ?? []).map((o) => ({ id: o.id, name: o.name }))}
           canAssign={can.assign(staff.role)}
-          showOfficer={staff.role !== "officer"}
+          canClaim={can.claim(staff.role)}
+          canDelete={can.deleteLeads(staff.role)}
+          showOfficer={!isOfficer || f.officer === "none"}
+          listHref={href({ page })}
           now={new Date().getTime()}
         />
       )}
@@ -118,6 +147,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
           </span>
         </nav>
       )}
+      {openLead && <LeadPopup key={openLead} supabase={supabase} staff={staff} id={openLead} closeHref={href({ page })} />}
     </>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState, useTransition, type ReactNode } from "react";
 import { Check, Eye, RotateCcw } from "lucide-react";
-import { ACTIVITY_TYPES, LEAD_STATUS_LABEL, LEAD_STATUS_ORDER, OUTCOMES, type LeadStatus } from "@/lib/admin-labels";
+import { ACTIVITY_TYPES, CLOSED_STATUSES, LEAD_STATUS_LABEL, LEAD_STATUS_ORDER, OUTCOMES, type LeadStatus } from "@/lib/admin-labels";
 import { assignLeads, logActivity, reviewDocument, setStage } from "../actions";
 
 const input = "w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20";
@@ -40,7 +40,7 @@ export function ActivityForm({ applicantId, currentStatus, minFollowUp }: { appl
         </label>
       )}
       <label className="block text-xs font-semibold text-slate-600">
-        Note
+        Comment
         <textarea name="note" rows={3} maxLength={2000} placeholder="What was discussed, objections, documents promised…" className={`${input} mt-1`} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -48,7 +48,12 @@ export function ActivityForm({ applicantId, currentStatus, minFollowUp }: { appl
           Lead status
           <select name="lead_status" className={`${input} mt-1`} defaultValue="">
             <option value="">Keep: {LEAD_STATUS_LABEL[currentStatus]}</option>
-            {LEAD_STATUS_ORDER.filter((s) => s !== currentStatus).map((s) => <option key={s} value={s}>{LEAD_STATUS_LABEL[s]}</option>)}
+            <optgroup label="Still open">
+              {LEAD_STATUS_ORDER.filter((s) => s !== currentStatus && !CLOSED_STATUSES.includes(s)).map((s) => <option key={s} value={s}>{LEAD_STATUS_LABEL[s]}</option>)}
+            </optgroup>
+            <optgroup label="Close the lead">
+              {LEAD_STATUS_ORDER.filter((s) => s !== currentStatus && CLOSED_STATUSES.includes(s)).map((s) => <option key={s} value={s}>{LEAD_STATUS_LABEL[s]}</option>)}
+            </optgroup>
           </select>
         </label>
         <label className="block text-xs font-semibold text-slate-600">
@@ -70,13 +75,13 @@ export function ActivityForm({ applicantId, currentStatus, minFollowUp }: { appl
   );
 }
 
-export function AssignControl({ applicantId, current, officers }: { applicantId: string; current: string | null; officers: { id: string; name: string }[] }) {
+export function AssignControl({ applicantId, current, officers, hideLabel = false }: { applicantId: string; current: string | null; officers: { id: string; name: string }[]; hideLabel?: boolean }) {
   const [value, setValue] = useState(current ?? "");
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label htmlFor="assign" className="text-xs font-semibold text-slate-600">Officer</label>
+      <label htmlFor="assign" className={hideLabel ? "sr-only" : "text-xs font-semibold text-slate-600"}>Officer</label>
       <select
         id="assign"
         value={value}
@@ -107,6 +112,7 @@ export function DocumentRow({
   note,
   url,
   canReview,
+  children,
 }: {
   id: string;
   label: string;
@@ -114,6 +120,7 @@ export function DocumentRow({
   note: string | null;
   url: string | null;
   canReview: boolean;
+  children?: ReactNode;
 }) {
   const [asking, setAsking] = useState(false);
   const [reason, setReason] = useState("");
@@ -137,7 +144,7 @@ export function DocumentRow({
   return (
     <li className="py-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1">
+        <span className="min-w-40 flex-1">
           <span className="block text-sm font-medium text-navy-900">{label}</span>
           <span className={`text-xs font-semibold ${tone}`}>{statusText}</span>
           {status === "reupload_requested" && note && <span className="text-xs text-muted"> · “{note}”</span>}
@@ -157,6 +164,7 @@ export function DocumentRow({
             </button>
           </>
         )}
+        {children}
       </div>
       {asking && (
         <div className="mt-2 flex gap-2">
