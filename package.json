@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:smoke": "node scripts/smoke.mjs",
     "test:flow": "node scripts/e2e-flow.cjs",
-    "test:leads": "node scripts/e2e-leads.cjs"
+    "test:leads": "node scripts/e2e-leads.cjs",
+    "test:intake": "node scripts/e2e-intake.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
