@@ -31,7 +31,7 @@ Applied to the test project on Dec 19. **The live database still needs them**, i
 - Officers work the leads they've picked up: edit details, fill in the admission form, move it as far as "Form submitted" (needs a CNIC and every required field and document).
 - Portal passwords: officers and managers can set one until the student first signs in. After that only a super admin can. Passwords are stored hashed, so nobody can view one. The student must choose their own at next sign-in.
 - The "portal is ready" email never contains the password. Staff pass it on by phone or WhatsApp.
-- Emails from the admin need `RESEND_API_KEY` and `EMAIL_FROM` on the server.
+- Emails from the admin go out with Nodemailer through the cPanel mailbox. Set `SMTP_HOST` (mail.ikhlasedu.com), `SMTP_PORT` (465), `SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM` on the server.
 - Deleted leads stay in the database. To clear one for good, delete the person in Supabase → Authentication → Users and the row in `applicants`, plus their files in Storage.
 
 ## Before launch
@@ -42,7 +42,7 @@ Applied to the test project on Dec 19. **The live database still needs them**, i
 Apply Now → server action checks duplicates → `signInWithOtp` creates the auth user with applicant metadata → DB trigger creates the applicant, application row and activity log, and assigns an officer → email link → `/auth/callback` → `/portal/welcome` (set password, stage → `portal_activated`) → `/portal`.
 
 ## Do these in the Supabase dashboard before real students sign up
-- [ ] **Custom SMTP (Resend)** — Authentication → Emails → SMTP. The built-in mailer only sends to your own Supabase team emails and ~2 emails/hour.
+- [ ] **Custom SMTP (cPanel mailbox)** — Authentication → Emails → SMTP: host mail.ikhlasedu.com, port 465, the same mailbox login. The built-in mailer only sends to your own Supabase team emails and ~2 emails/hour.
 - [ ] **URL configuration** — Authentication → URL Configuration: Site URL = production domain; add `http://localhost:3000/**` and `https://<domain>/**` to Redirect URLs.
 - [ ] **Email templates (required — makes links work in any browser)** — Authentication → Emails → Templates. Replace the link `{{ .ConfirmationURL }}` with:
   - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}`

@@ -7,7 +7,7 @@ work from that one record. Never copy data between systems by hand.
 ## Stack (do not swap without asking)
 - Next.js 16 (App Router, TypeScript, Server Actions), Tailwind CSS, shadcn/ui, lucide-react
 - Supabase: Auth (email link + password), Postgres, Storage (private buckets), Edge Functions
-- Email: Resend + React Email templates, sent from admissions@ikhlasedu.com
+- Email: Nodemailer over SMTP (cPanel mailbox on mail.ikhlasedu.com), sent from admissions@ikhlasedu.com
 - Forms: react-hook-form + zod (same zod schema validates client and server)
 - Charts: Recharts. PDFs (voucher, application, confirmation letter): @react-pdf/renderer
 - Hosting: Vercel. Package manager: npm (pnpm not installed on this machine)
@@ -105,7 +105,10 @@ Log every send in `email_log`. Scheduled reminders run as a Supabase cron edge f
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-RESEND_API_KEY=
+SMTP_HOST=mail.ikhlasedu.com
+SMTP_PORT=465
+SMTP_USER=admissions@ikhlasedu.com
+SMTP_PASS=
 EMAIL_FROM="IKHLAS Admissions <admissions@ikhlasedu.com>"
 NEXT_PUBLIC_SITE_URL=
 NEXT_PUBLIC_GA4_ID=

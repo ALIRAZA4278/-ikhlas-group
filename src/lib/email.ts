@@ -1,11 +1,38 @@
 import "server-only";
+import nodemailer, { type Transporter } from "nodemailer";
 
-/** True once RESEND_API_KEY and EMAIL_FROM are set on the server. */
-export const emailReady = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+/*
+ * Email from the admin panel goes out through an SMTP mailbox with Nodemailer
+ * (the cPanel mailbox, e.g. admissions@ikhlasedu.com on mail.ikhlasedu.com).
+ * Server settings (.env.local on the server, never in the browser):
+ *   SMTP_HOST=mail.ikhlasedu.com   SMTP_PORT=465   SMTP_USER=admissions@ikhlasedu.com   SMTP_PASS=...
+ *   EMAIL_FROM="IKHLAS Admissions <admissions@ikhlasedu.com>"
+ */
+
+/** True once the SMTP settings and EMAIL_FROM are set on the server. */
+export const emailReady = () =>
+  Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && process.env.EMAIL_FROM);
+
+let transporter: Transporter | null = null;
+function smtp() {
+  if (!transporter) {
+    const port = Number(process.env.SMTP_PORT || 465);
+    transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure: port === 465, // 465 = SSL; 587 = STARTTLS
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 20_000,
+    });
+  }
+  return transporter;
+}
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Sends a plain message through Resend. Blank lines become paragraphs and links become clickable. */
+/** Sends a plain message. Blank lines become paragraphs and links become clickable. */
 export async function sendEmail({ to, subject, body }: { to: string; subject: string; body: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   if (!emailReady()) return { ok: false, error: "Email sending isn't set up on this server yet." };
 
@@ -16,20 +43,34 @@ export async function sendEmail({ to, subject, body }: { to: string; subject: st
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0f172a;max-width:560px">${paragraphs}</div>`;
 
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [to], subject: subject.replace(/[\r\n]+/g, " "), text: body, html }),
-      signal: AbortSignal.timeout(15_000),
+    const info = await smtp().sendMail({
+      from: process.env.EMAIL_FROM,
+      to,
+      replyTo: process.env.EMAIL_REPLY_TO || process.env.EMAIL_FROM,
+      subject: subject.replace(/[\r\n]+/g, " "),
+      text: body,
+      html,
     });
-    const json = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-    if (!res.ok || !json.id) {
-      console.error("Resend error", res.status, json.message);
-      return { ok: false, error: "The email service refused this email. Nothing was sent." };
+    if (info.rejected?.length) {
+      console.error("SMTP rejected", info.rejected, info.response);
+      return { ok: false, error: "The mail server refused this address. Nothing was sent." };
     }
-    return { ok: true, id: json.id };
+    return { ok: true, id: info.messageId };
   } catch (e) {
-    console.error("Resend request failed", e);
+    const code = (e as { code?: string; responseCode?: number }).code;
+    console.error("SMTP send failed", code, (e as Error).message);
+    if (code === "EAUTH") return { ok: false, error: "The mailbox login on the server is wrong. Nothing was sent." };
     return { ok: false, error: "Couldn't confirm the email was sent. Check with the applicant before sending again." };
+  }
+}
+
+/** Checks the SMTP login without sending anything (used by the setup check). */
+export async function verifySmtp(): Promise<{ ok: boolean; error?: string }> {
+  if (!emailReady()) return { ok: false, error: "SMTP settings are missing." };
+  try {
+    await smtp().verify();
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: `${(e as { code?: string }).code ?? ""} ${(e as Error).message}`.trim() };
   }
 }
