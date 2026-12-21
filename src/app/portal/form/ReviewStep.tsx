@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CircleAlert, Pencil, Send } from "lucide-react";
 import { DOC_TYPES, FORM_STEPS, type Progress } from "@/lib/form-config";
+import { track } from "@/lib/pixel";
 
 export type ReviewSection = { step: number; slug: string; title: string; rows: [string, string][] };
 
@@ -91,7 +92,8 @@ export function ReviewStep({ sections, progress, locked, submittedAt }: { sectio
                     router.refresh();
                     return;
                   }
-                  (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "CompleteRegistration");
+                  // The form locks after this, so it fires once per student.
+                  track("CompleteRegistration");
                   router.push("/portal/fee?submitted=1");
                   router.refresh();
                 })

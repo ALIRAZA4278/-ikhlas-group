@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { UserCheck } from "lucide-react";
 import { signUpApplicant } from "./actions";
+import { track } from "@/lib/pixel";
 import { SIGNUP_EMAIL_KEY } from "./thank-you/SignupSuccess";
 import { Field, Input, Select } from "@/components/form";
 import { ATTRIBUTION_KEY } from "@/components/UtmCapture";
@@ -86,9 +87,10 @@ export function ApplyForm({ defaultProgram }: { defaultProgram?: string }) {
         startTransition(async () => {
           const r = await signUpApplicant(fd);
           if (r.status === "ok") {
-            const w = window as unknown as { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void };
+            const w = window as unknown as { gtag?: (...a: unknown[]) => void };
             w.gtag?.("event", "generate_lead", { program: fd.get("program") });
-            w.fbq?.("track", "Lead", { content_name: fd.get("program") });
+            // Fires once per successful sign-up (only here, after the server confirms), at most once per email.
+            track("Lead", { content_name: fd.get("program") }, `lead:${r.email}`);
             try {
               sessionStorage.setItem(SIGNUP_EMAIL_KEY, r.email);
             } catch {
