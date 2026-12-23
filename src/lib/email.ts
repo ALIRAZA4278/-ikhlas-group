@@ -35,6 +35,8 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 /** Sends a plain message. Blank lines become paragraphs and links become clickable. */
 export async function sendEmail({ to, subject, body }: { to: string; subject: string; body: string }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   if (!emailReady()) return { ok: false, error: "Email sending isn't set up on this server yet." };
+  // Reserved test domains (used by the automated tests) can never receive mail: don't spend the daily sending limit on them.
+  if (/\.(test|example|invalid|localhost)$/i.test(to.trim())) return { ok: true, id: "skipped-test-address" };
 
   const paragraphs = escape(body)
     .split(/\r?\n(?:\r?\n)+/)
