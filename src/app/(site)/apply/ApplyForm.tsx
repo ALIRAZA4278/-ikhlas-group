@@ -122,7 +122,7 @@ export function ApplyForm({ defaultProgram }: { defaultProgram?: string }) {
         </Select>
       </Field>
       <Field label="City" required htmlFor="city" error={errors.city}>
-        <Input id="city" name="city" defaultValue="Karachi" autoComplete="address-level2" aria-invalid={!!errors.city} />
+        <Input id="city" name="city" placeholder="Enter your city" autoComplete="address-level2" aria-invalid={!!errors.city} />
       </Field>
       <Field
         label="CNIC / B-Form"

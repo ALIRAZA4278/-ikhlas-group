@@ -36,6 +36,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     ...(can.manageStaff(staff.role)
       ? [
           { href: "/admin/staff", label: "Staff", icon: "staff" as const },
+          { href: "/admin/email-templates", label: "Email templates", icon: "email" as const },
           { href: "/admin/settings", label: "Settings", icon: "settings" as const },
         ]
       : []),

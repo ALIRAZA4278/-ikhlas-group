@@ -3,6 +3,8 @@ import { Search, Trash2 } from "lucide-react";
 import { can, requireStaff } from "@/lib/admin";
 import { LEAD_STATUS_LABEL, LEAD_STATUS_ORDER, STAGE_LABEL, STAGE_ORDER } from "@/lib/admin-labels";
 import { PageHeader, Segmented } from "../ui";
+import { RefreshButton } from "../RefreshButton";
+import { AutoFilterForm } from "./AutoFilterForm";
 import { LeadPopup } from "./LeadPopup";
 import { LeadsTable, type LeadRow } from "./LeadsTable";
 import { leadsQuery, parseLeadFilters } from "./query";
@@ -56,6 +58,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         subtitle={`${total} lead${total === 1 ? "" : "s"}${anyFilter ? (total === 1 ? " matches your filters" : " match your filters") : ""}`}
         actions={
           <>
+            <RefreshButton />
             {isOfficer && (
               <Segmented
                 current={f.officer === "none" ? "none" : "mine"}
@@ -77,7 +80,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         }
       />
 
-      <form className="mb-4 flex flex-wrap items-center gap-2" action="/admin/leads">
+      <AutoFilterForm className="mb-4 flex flex-wrap items-center gap-2" action="/admin/leads">
         <label className="relative min-w-60 flex-1">
           <span className="sr-only">Search</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
@@ -117,9 +120,8 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
           <option value="contacted">Longest since contact</option>
         </select>
         {f.docs && <input type="hidden" name="docs" value={f.docs} />}
-        <button className="h-9 rounded-lg bg-navy-900 px-4 text-sm font-semibold text-white hover:bg-navy-800">Apply</button>
         {anyFilter && <Link href={isOfficer && f.officer === "none" ? "/admin/leads?officer=none" : "/admin/leads"} className="text-sm font-semibold text-teal-700 hover:underline">Clear</Link>}
-      </form>
+      </AutoFilterForm>
       {f.docs && <p className="mb-3 text-sm text-muted">Showing submitted applications with documents waiting for review.</p>}
 
       {error ? (

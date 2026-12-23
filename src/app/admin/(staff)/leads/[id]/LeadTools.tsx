@@ -160,15 +160,30 @@ export function DeleteLeads({ ids, afterHref, onDone }: { ids: string[]; afterHr
   );
 }
 
-export function EmailForm({ applicantId, to, reminder, sendingReady }: { applicantId: string; to: string; reminder: { subject: string; body: string }; sendingReady: boolean }) {
+export function EmailForm({
+  applicantId,
+  to,
+  reminder,
+  templates = [],
+  sendingReady,
+}: {
+  applicantId: string;
+  to: string;
+  reminder: { subject: string; body: string };
+  templates?: { id: string; name: string; subject: string; body: string }[];
+  sendingReady: boolean;
+}) {
   const [kind, setKind] = useState<"reminder" | "personal">("reminder");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [templateId, setTemplateId] = useState("");
+  const templateName = templates.find((t) => t.id === templateId)?.name ?? "";
   const [state, action, pending] = useActionState(async (prev: ActionResult | null, fd: FormData) => {
     const res = await emailLead(prev, fd);
     if (res.ok && fd.get("kind") === "personal") {
       setSubject("");
       setBody("");
+      setTemplateId("");
     }
     return res;
   }, null);
@@ -179,10 +194,11 @@ export function EmailForm({ applicantId, to, reminder, sendingReady }: { applica
     <form action={action} className="space-y-3">
       <input type="hidden" name="applicant_id" value={applicantId} />
       <input type="hidden" name="kind" value={kind} />
+      {kind === "personal" && templateName && <input type="hidden" name="template" value={templateName} />}
       <div className="inline-flex rounded-lg border border-line p-0.5 text-sm" role="group" aria-label="Type of email">
         {(["reminder", "personal"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded-md px-3 py-1.5 font-medium ${kind === k ? "bg-navy-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
-            {k === "reminder" ? "Reminder" : "Personal email"}
+            {k === "reminder" ? "Reminder" : templates.length ? "Template / personal" : "Personal email"}
           </button>
         ))}
       </div>
@@ -194,6 +210,27 @@ export function EmailForm({ applicantId, to, reminder, sendingReady }: { applica
         </div>
       ) : (
         <>
+          {templates.length > 0 && (
+            <label className="block text-xs font-semibold text-slate-600">
+              Start from a template
+              <select
+                value={templateId}
+                onChange={(e) => {
+                  const t = templates.find((x) => x.id === e.target.value);
+                  setTemplateId(e.target.value);
+                  setSubject(t?.subject ?? "");
+                  setBody(t?.body ?? "");
+                }}
+                className={`${input} mt-1`}
+              >
+                <option value="">None, write my own</option>
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+              <span className="mt-1 block font-normal text-muted">The student&apos;s details are filled in. You can change the text before sending.</span>
+            </label>
+          )}
           <label className="block text-xs font-semibold text-slate-600">Subject<input name="subject" required maxLength={150} value={subject} onChange={(e) => setSubject(e.target.value)} className={`${input} mt-1`} /></label>
           <label className="block text-xs font-semibold text-slate-600">Message<textarea name="body" required rows={7} maxLength={3500} value={body} onChange={(e) => setBody(e.target.value)} className={`${input} mt-1`} /></label>
         </>

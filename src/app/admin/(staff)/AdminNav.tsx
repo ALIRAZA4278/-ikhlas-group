@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BarChart3, Banknote, Menu, Settings, UserCircle, Users, UsersRound, X } from "lucide-react";
+import { BarChart3, Banknote, Mail, Menu, Settings, UserCircle, Users, UsersRound, X } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: "dashboard" | "leads" | "payments" | "staff" | "settings" | "account"; badge?: number };
+export type NavItem = { href: string; label: string; icon: "dashboard" | "leads" | "payments" | "staff" | "email" | "settings" | "account"; badge?: number };
 
-const ICONS = { dashboard: BarChart3, leads: UsersRound, payments: Banknote, staff: Users, settings: Settings, account: UserCircle };
+const ICONS = { dashboard: BarChart3, leads: UsersRound, payments: Banknote, staff: Users, email: Mail, settings: Settings, account: UserCircle };
 
 export function AdminNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();

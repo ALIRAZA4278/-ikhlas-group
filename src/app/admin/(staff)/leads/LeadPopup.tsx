@@ -3,7 +3,7 @@ import { MessageCircle, Phone } from "lucide-react";
 import { can, type Staff } from "@/lib/admin";
 import { pkt, relative, waLink } from "@/lib/admin-labels";
 import { emailReady } from "@/lib/email";
-import { reminderEmail } from "@/lib/lead-emails";
+import { emailOptionsFor } from "@/lib/email-templates";
 import { siteUrl, type createClient } from "@/lib/supabase/server";
 import { Empty, LeadStatusBadge, ProgramBadge, StageBadge } from "../ui";
 import { ActivityForm, AssignControl, StageActions } from "./[id]/LeadControls";
@@ -78,10 +78,11 @@ export async function LeadPopup({ supabase, staff, id, closeHref }: { supabase: 
       ),
     },
   ];
-  if (canWork)
+  const mail = canWork ? await emailOptionsFor(supabase, { ...lead, email: lead.email }, percent, siteUrl()) : null;
+  if (canWork && mail)
     tabs.push(
       { id: "log", label: "Call / comment", content: <ActivityForm applicantId={lead.id} currentStatus={lead.lead_status} minFollowUp={minFollowUp} /> },
-      { id: "email", label: "Email", content: <EmailForm applicantId={lead.id} to={lead.email} reminder={reminderEmail(lead, percent, siteUrl())} sendingReady={emailReady()} /> },
+      { id: "email", label: "Email", content: <EmailForm applicantId={lead.id} to={lead.email} reminder={mail.reminder} templates={mail.templates} sendingReady={emailReady()} /> },
     );
   if (canRead)
     tabs.push(

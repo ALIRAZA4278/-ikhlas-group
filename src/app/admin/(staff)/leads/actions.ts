@@ -5,8 +5,9 @@ import { z } from "zod";
 import { friendly, requireStaff, type ActionResult } from "@/lib/admin";
 import { LEAD_STATUS_ORDER, type LeadStatus, type Stage } from "@/lib/admin-labels";
 import { DOC_TYPES } from "@/lib/form-config";
-import { sendEmail } from "@/lib/email";
-import { portalReadyEmail, reminderEmail } from "@/lib/lead-emails";
+import { emailReady, sendEmail } from "@/lib/email";
+import { loadTemplates, officerName } from "@/lib/email-templates";
+import { attemptedContactEmail, portalReadyEmail, reminderEmail } from "@/lib/lead-emails";
 import { siteUrl } from "@/lib/supabase/server";
 
 const uuid = z.string().uuid();
@@ -40,6 +41,7 @@ export async function logActivity(_prev: ActionResult | null, formData: FormData
   if (followUp && followUp.getTime() < Date.now() - 60_000) return { ok: false, error: "Follow-up time is in the past." };
 
   const { supabase } = await requireStaff();
+  const { data: before } = await supabase.from("applicants").select("lead_status").eq("id", d.applicant_id).maybeSingle<{ lead_status: LeadStatus }>();
   const { error } = await supabase.rpc("staff_log_activity", {
     p_applicant: d.applicant_id,
     p_type: d.type,
@@ -49,8 +51,29 @@ export async function logActivity(_prev: ActionResult | null, formData: FormData
     p_lead_status: d.lead_status || null,
   });
   if (error) return { ok: false, error: friendly(error) };
+
+  // Lead just became "Attempted contact" (e.g. a call that wasn't answered): email the student once, automatically.
+  let auto = "";
+  if (before && before.lead_status !== "attempted_contact" && d.type !== "email" && emailReady()) {
+    const { data: lead } = await supabase
+      .from("applicants")
+      .select("full_name, email, applicant_no, program, stage, lead_status, assigned_officer_id, applications(percent_complete)")
+      .eq("id", d.applicant_id)
+      .single<EmailTarget & { lead_status: LeadStatus; assigned_officer_id: string | null }>();
+    if (lead?.lead_status === "attempted_contact") {
+      const percent = lead.applications?.percent_complete ?? 0;
+      const mail = attemptedContactEmail({ ...lead, officer_name: await officerName(supabase, lead.assigned_officer_id) }, percent, siteUrl(), await loadTemplates(supabase));
+      if (mail) {
+        const sent = await sendEmail({ to: lead.email, ...mail });
+        if (sent.ok) {
+          await supabase.rpc("staff_log_email", { p_applicant: d.applicant_id, p_template: "auto_attempted_contact", p_subject: mail.subject, p_body: mail.body, p_provider_id: sent.id });
+          auto = ` The "we tried to reach you" email was sent to ${lead.email}.`;
+        } else auto = ` The automatic email didn't go out: ${sent.error}`;
+      }
+    }
+  }
   refresh();
-  return { ok: true, message: "Saved to the lead's history." };
+  return { ok: true, message: `Saved to the lead's history.${auto}` };
 }
 
 export async function reviewDocument(documentId: string, approve: boolean, note?: string): Promise<ActionResult> {
@@ -138,10 +161,11 @@ const EmailSchema = z.discriminatedUnion("kind", [
     applicant_id: uuid,
     subject: z.string().trim().min(1, "Add a subject.").max(150),
     body: z.string().trim().min(1, "Write a message.").max(3700),
+    template: z.string().trim().max(80).optional(),
   }),
 ]);
 
-type EmailTarget = { full_name: string; email: string; applicant_no: string; program: "DPT" | "BSN"; stage: Stage; applications: { percent_complete: number } | null };
+type EmailTarget = { full_name: string; email: string; applicant_no: string; program: "DPT" | "BSN"; stage: Stage; assigned_officer_id?: string | null; applications: { percent_complete: number } | null };
 
 export async function emailLead(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const parsed = EmailSchema.safeParse(Object.fromEntries(formData));
@@ -154,18 +178,21 @@ export async function emailLead(_prev: ActionResult | null, formData: FormData):
   if (!allowed) return { ok: false, error: "You don't have access to this lead." };
   const { data: lead } = await supabase
     .from("applicants")
-    .select("full_name, email, applicant_no, program, stage, applications(percent_complete)")
+    .select("full_name, email, applicant_no, program, stage, assigned_officer_id, applications(percent_complete)")
     .eq("id", d.applicant_id)
     .single<EmailTarget>();
   if (!lead) return { ok: false, error: "Lead not found." };
 
-  const mail = d.kind === "reminder" ? reminderEmail(lead, lead.applications?.percent_complete ?? 0, siteUrl()) : { subject: d.subject, body: d.body };
+  const mail =
+    d.kind === "reminder"
+      ? reminderEmail({ ...lead, officer_name: await officerName(supabase, lead.assigned_officer_id) }, lead.applications?.percent_complete ?? 0, siteUrl(), await loadTemplates(supabase))
+      : { subject: d.subject, body: d.body };
   const sent = await sendEmail({ to: lead.email, ...mail });
   if (!sent.ok) return sent;
 
   const { error } = await supabase.rpc("staff_log_email", {
     p_applicant: d.applicant_id,
-    p_template: d.kind,
+    p_template: d.kind === "personal" && d.template ? `template: ${d.template}` : d.kind,
     p_subject: mail.subject,
     p_body: mail.body,
     p_provider_id: sent.id,
@@ -242,8 +269,12 @@ export async function setPortalPassword(input: z.input<typeof PasswordSchema>): 
 
   let message = "Password saved.";
   if (d.email) {
-    const { data: lead } = await supabase.from("applicants").select("full_name, applicant_no").eq("id", d.id).single<{ full_name: string; applicant_no: string }>();
-    const mail = portalReadyEmail(lead ?? { full_name: "Applicant", applicant_no: "" }, loginEmail as string, siteUrl());
+    const { data: lead } = await supabase.from("applicants").select("full_name, applicant_no, program, stage, assigned_officer_id").eq("id", d.id).single<Omit<EmailTarget, "email" | "applications">>();
+    const mail = portalReadyEmail(
+      { ...(lead ?? { full_name: "Applicant", applicant_no: "", program: "DPT" as const, stage: "signed_up" as const }), email: loginEmail as string, officer_name: await officerName(supabase, lead?.assigned_officer_id) },
+      siteUrl(),
+      await loadTemplates(supabase),
+    );
     const sent = await sendEmail({ to: loginEmail as string, ...mail });
     if (sent.ok) {
       await supabase.rpc("staff_log_email", { p_applicant: d.id, p_template: "portal_ready", p_subject: mail.subject, p_body: mail.body, p_provider_id: sent.id });

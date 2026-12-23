@@ -3,12 +3,15 @@ import { AlertCircle, ArrowDownRight, ArrowUpRight, Banknote, Clock, FileSearch,
 import { programsWithoutOfficer, requireStaff } from "@/lib/admin";
 import { LEAD_STATUS_LABEL, LEAD_STATUS_ORDER, STAGE_LABEL, type LeadStatus, type Stage } from "@/lib/admin-labels";
 import { Card, PageHeader, Segmented, pct } from "./ui";
+import { DateRange } from "./DateRange";
 
 export const metadata = { title: { absolute: "Dashboard | IKHLAS Admin" } };
 
 type Dashboard = {
   role: string;
   today: string;
+  from?: string;
+  to?: string;
   funnel: { stage: Stage; total: number; DPT: number; BSN: number }[];
   daily: { day: string; leads: number; submitted: number }[];
   leads_today: number;
@@ -32,16 +35,33 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
   const { supabase, staff } = await requireStaff();
   const sp = await searchParams;
   const program = sp.program === "DPT" || sp.program === "BSN" ? sp.program : null;
-  const days = [7, 30, 90].includes(Number(sp.days)) ? Number(sp.days) : 30;
+  // Period: 7 / 30 / 90 days, all time (default) or custom dates (by sign-up date).
+  const isDate = (v: unknown): v is string => typeof v === "string" && /^d{4}-d{2}-d{2}$/.test(v);
+  const legacyDays = typeof sp.days === "string" && ["7", "30", "90"].includes(sp.days) ? sp.days : null;
+  const rawRange = typeof sp.range === "string" ? sp.range : (legacyDays ?? "all");
+  const range = rawRange === "custom" && isDate(sp.from) && isDate(sp.to) ? "custom" : ["7", "30", "90", "all"].includes(rawRange) ? rawRange : "all";
+  const from = range === "custom" ? (sp.from as string) : null;
+  const to = range === "custom" ? (sp.to as string) : null;
+  const days = range === "custom" || range === "all" ? 30 : Number(range);
   const denied = sp.denied === "1";
 
+  const loadDashboard = async () => {
+    const r = await supabase.rpc("admin_dashboard", { p_program: program, p_days: days, p_from: from, p_to: to, p_all: range === "all" });
+    // Database not updated yet (older function without the date range): fall back to the old call.
+    if (r.error?.code === "PGRST202") return supabase.rpc("admin_dashboard", { p_program: program, p_days: days });
+    return r;
+  };
+
   const [{ data, error }, uncovered] = await Promise.all([
-    supabase.rpc("admin_dashboard", { p_program: program, p_days: days }),
+    loadDashboard(),
     staff.role === "super_admin" || staff.role === "manager" ? programsWithoutOfficer(supabase) : Promise.resolve([] as string[]),
   ]);
   if (error || !data) return <p className="text-sm text-red-700">Couldn&apos;t load the dashboard. Refresh to try again.</p>;
   const d = data as Dashboard;
 
+  const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const periodLabel =
+    range === "all" ? "all time" : range === "custom" && d.from && d.to ? (d.from === d.to ? `on ${fmt(d.from)}` : `${fmt(d.from)} – ${fmt(d.to)}`) : `in the last ${days} days`;
   const by = Object.fromEntries(d.funnel.map((f) => [f.stage, f])) as Record<Stage, Dashboard["funnel"][number]>;
   const signups = by.signed_up.total;
   const trend = d.leads_7d - d.leads_prev_7d;
@@ -51,7 +71,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
   const isOfficer = staff.role === "officer";
   const qs = (p: Record<string, string | number | null>) => {
     const u = new URLSearchParams();
-    const merged = { program, days, ...p };
+    const merged = { program, range: range === "all" ? null : range, from, to, ...p };
     for (const [k, v] of Object.entries(merged)) if (v != null && v !== "") u.set(k, String(v));
     return `/admin?${u}`;
   };
@@ -92,15 +112,26 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
                 { value: "BSN", label: "BS Nursing", href: qs({ program: "BSN" }) },
               ]}
             />
-            <Segmented
-              current={String(days)}
-              items={[7, 30, 90].map((n) => ({ value: String(n), label: `${n}d`, href: qs({ days: n }) }))}
+            <DateRange
+              range={range}
+              from={d.from ?? from ?? ""}
+              to={d.to ?? to ?? d.today}
+              today={d.today}
+              hrefFor={{
+                "7": qs({ range: "7", from: null, to: null }),
+                "30": qs({ range: "30", from: null, to: null }),
+                "90": qs({ range: "90", from: null, to: null }),
+                all: qs({ range: null, from: null, to: null }),
+                custom: qs({ range: "custom", from: null, to: null }),
+              }}
             />
           </>
         }
       />
 
-      {/* KPIs: all-time totals per stage reached */}
+      <p className="-mt-2 mb-3 text-xs text-muted">Showing leads who signed up {periodLabel}. The work queues below always count every lead.</p>
+
+      {/* KPIs: totals per stage reached, for leads who signed up in the period */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {KPI_STAGES.map(({ stage, label }) => {
           const f = by[stage];
@@ -140,7 +171,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <Card
-          title={`Daily leads · last ${days} days`}
+          title={`Daily leads · ${periodLabel}`}
           action={
             <span className="flex items-center gap-1 text-xs font-semibold">
               Today {d.leads_today} · 7d {d.leads_7d}
@@ -153,7 +184,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
             </span>
           }
         >
-          <div className="flex h-44 items-end gap-[2px]" role="img" aria-label={`${rangeLeads} leads and ${rangeSubmitted} submitted forms in the last ${days} days`}>
+          <div className="flex h-44 items-end gap-[2px]" role="img" aria-label={`${rangeLeads} leads and ${rangeSubmitted} submitted forms, ${periodLabel}`}>
             {d.daily.map((x) => (
               <div key={x.day} className="group relative flex h-full flex-1 flex-col justify-end" title={`${x.day}: ${x.leads} leads, ${x.submitted} submitted`}>
                 <div className="relative w-full rounded-t bg-teal-600/80 group-hover:bg-teal-700" style={{ height: `${(x.leads / maxDaily) * 100}%`, minHeight: x.leads ? 3 : 0 }}>
@@ -168,11 +199,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
               <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-teal-600" /> Leads ({rangeLeads})</span>
               <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-accent" /> Later submitted ({rangeSubmitted})</span>
             </span>
-            <span>{d.today}</span>
+            <span>{d.daily[d.daily.length - 1]?.day ?? d.today}</span>
           </div>
         </Card>
 
-        <Card title="Conversion funnel · all time">
+        <Card title={`Conversion funnel · ${periodLabel}`}>
           <ol className="space-y-2.5">
             {d.funnel.map((f, i) => {
               const prev = i ? d.funnel[i - 1].total : f.total;

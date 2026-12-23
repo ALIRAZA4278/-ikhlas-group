@@ -4,7 +4,7 @@ import { ArrowLeft, Mail, MessageCircle, Phone } from "lucide-react";
 import { can, requireStaff } from "@/lib/admin";
 import { STAGE_LABEL, STAGE_ORDER, pkt, relative, waLink } from "@/lib/admin-labels";
 import { emailReady } from "@/lib/email";
-import { reminderEmail } from "@/lib/lead-emails";
+import { emailOptionsFor } from "@/lib/email-templates";
 import { siteUrl } from "@/lib/supabase/server";
 import { Card, LeadStatusBadge, ProgramBadge, StageBadge } from "../../ui";
 import { ActivityForm, AssignControl, StageActions } from "./LeadControls";
@@ -22,6 +22,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
   const data = await loadLead(supabase, staff, id);
   if (!data) notFound();
   const { lead, app, portal, docs, required, fee, photoUrl, officers, officerName, activities, canWork, canClaim } = data;
+  const mail = canWork ? await emailOptionsFor(supabase, lead, app?.percent_complete ?? 0, siteUrl()) : null;
 
   const stageIndex = STAGE_ORDER.indexOf(lead.stage);
   const followOverdue = lead.next_follow_up_at && new Date(lead.next_follow_up_at) < new Date();
@@ -122,9 +123,9 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
               <ActivityForm applicantId={lead.id} currentStatus={lead.lead_status} minFollowUp={minFollowUp} />
             </Card>
           )}
-          {canWork && (
+          {canWork && mail && (
             <Card title="Email this lead">
-              <EmailForm applicantId={lead.id} to={lead.email} reminder={reminderEmail(lead, app?.percent_complete ?? 0, siteUrl())} sendingReady={emailReady()} />
+              <EmailForm applicantId={lead.id} to={lead.email} reminder={mail.reminder} templates={mail.templates} sendingReady={emailReady()} />
             </Card>
           )}
           <Card title={`History (${activities.length})`}>
