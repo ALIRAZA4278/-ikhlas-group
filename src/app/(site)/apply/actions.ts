@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { isStaffEmail } from "@/lib/account-guards";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, siteUrl } from "@/lib/supabase/server";
 import { howHeardOptions } from "@/lib/site";
 
@@ -29,7 +30,7 @@ const SignupSchema = z.object({
 });
 
 export type SignupResult =
-  | { status: "ok"; email: string }
+  | { status: "ok"; email: string; applicantNo: string | null }
   | { status: "exists" }
   | { status: "invalid"; message: string }
   | { status: "error"; message: string };
@@ -107,7 +108,9 @@ export async function signUpApplicant(formData: FormData): Promise<SignupResult>
     return { status: "error", message: "Something went wrong creating your account. Please try again or WhatsApp us." };
   }
 
-  return { status: "ok", email: d.email };
+  // The saved applicant's number, so the Meta Lead event can carry an eventID tied to this one application.
+  const { data: saved } = await createAdminClient().from("applicants").select("applicant_no").eq("email", d.email).maybeSingle<{ applicant_no: string }>();
+  return { status: "ok", email: d.email, applicantNo: saved?.applicant_no ?? null };
 }
 
 export async function resendLink(email: string): Promise<{ ok: boolean; message?: string }> {

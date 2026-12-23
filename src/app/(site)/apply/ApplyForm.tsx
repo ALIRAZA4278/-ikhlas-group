@@ -89,8 +89,9 @@ export function ApplyForm({ defaultProgram }: { defaultProgram?: string }) {
           if (r.status === "ok") {
             const w = window as unknown as { gtag?: (...a: unknown[]) => void };
             w.gtag?.("event", "generate_lead", { program: fd.get("program") });
-            // Fires once per successful sign-up (only here, after the server confirms), at most once per email.
-            track("Lead", { content_name: fd.get("program") }, `lead:${r.email}`);
+            // The only Lead in the site: fires after the server confirms the application was saved, at most once per
+            // email in this browser, with eventID app_<applicant no.> so Meta drops any repeat of the same application.
+            track("Lead", { content_name: fd.get("program") }, `lead:${r.email}`, r.applicantNo ? `app_${r.applicantNo}` : undefined);
             try {
               sessionStorage.setItem(SIGNUP_EMAIL_KEY, r.email);
             } catch {

@@ -21,9 +21,9 @@ function hashId(value: string) {
 
 /**
  * Sends a pixel event if the pixel is loaded. With `onceKey`, the event fires at most once per browser for that
- * key and carries a matching eventID, so Meta also de-duplicates it if it arrives twice.
+ * key and carries an eventID (`eventId`, or one derived from the key), so Meta also de-duplicates it if it arrives twice.
  */
-export function track(event: string, params?: Record<string, unknown>, onceKey?: string) {
+export function track(event: string, params?: Record<string, unknown>, onceKey?: string, eventId?: string) {
   if (typeof window === "undefined") return;
   const fbq = (window as unknown as { fbq?: Fbq }).fbq;
   if (!fbq) return;
@@ -31,7 +31,7 @@ export function track(event: string, params?: Record<string, unknown>, onceKey?:
     fbq("track", event, params ?? {});
     return;
   }
-  const id = `${event}-${hashId(onceKey.trim().toLowerCase())}`;
+  const id = eventId ?? `${event}-${hashId(onceKey.trim().toLowerCase())}`;
   const storageKey = `ikhlas_px_${id}`;
   try {
     if (localStorage.getItem(storageKey)) return;
