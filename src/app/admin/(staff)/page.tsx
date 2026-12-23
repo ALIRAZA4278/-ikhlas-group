@@ -36,7 +36,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
   const sp = await searchParams;
   const program = sp.program === "DPT" || sp.program === "BSN" ? sp.program : null;
   // Period: 7 / 30 / 90 days, all time (default) or custom dates (by sign-up date).
-  const isDate = (v: unknown): v is string => typeof v === "string" && /^d{4}-d{2}-d{2}$/.test(v);
+  const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
   const legacyDays = typeof sp.days === "string" && ["7", "30", "90"].includes(sp.days) ? sp.days : null;
   const rawRange = typeof sp.range === "string" ? sp.range : (legacyDays ?? "all");
   const range = rawRange === "custom" && isDate(sp.from) && isDate(sp.to) ? "custom" : ["7", "30", "90", "all"].includes(rawRange) ? rawRange : "all";
