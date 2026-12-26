@@ -13,6 +13,7 @@
     "test:intake": "node scripts/e2e-intake.cjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.87.0",

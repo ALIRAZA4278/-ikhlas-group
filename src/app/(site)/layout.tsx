@@ -1,6 +1,7 @@
 import { AnnouncementBar, Footer, WhatsAppFab } from "@/components/Chrome";
 import { Header } from "@/components/Header";
 import { UtmCapture } from "@/components/UtmCapture";
+import { ChatWidget } from "@/components/ChatWidget";
 import { JsonLd } from "@/components/Blocks";
 import { affiliations, site } from "@/lib/site";
 
@@ -36,6 +37,8 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       </main>
       <Footer />
       <WhatsAppFab />
+      {/* AI admissions chat: shown only once ANTHROPIC_API_KEY is set on the server. */}
+      {process.env.ANTHROPIC_API_KEY ? <ChatWidget /> : null}
       <UtmCapture />
       <JsonLd data={orgLd} />
     </>
