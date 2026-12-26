@@ -118,7 +118,7 @@ export function ChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-[5.5rem] right-5 z-50 inline-flex items-center gap-2 rounded-full bg-navy-900 py-3 pl-4 pr-5 text-sm font-bold text-white shadow-xl shadow-navy-900/25 transition hover:bg-navy-800 motion-safe:hover:scale-105"
+          className="fixed bottom-[5.5rem] right-5 z-50 inline-flex items-center gap-2 rounded-full bg-teal-700 py-3 pl-4 pr-5 text-sm font-bold text-white shadow-xl shadow-navy-900/30 ring-2 ring-white transition hover:bg-teal-800 motion-safe:hover:scale-105"
           aria-label="Open the admissions chat assistant"
         >
           <MessageCircle className="h-5 w-5" aria-hidden /> Ask IKHLAS
